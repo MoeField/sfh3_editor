@@ -2,7 +2,7 @@
 
 浏览器内的 SFH3 <code>.sol</code> 存档编辑器。解析和写入全部在本地完成，不上传文件。
 
-**网页版地址：<https://moefield.github.io/sfh3_editor/>**
+**网页版地址：<https://sfh3.miku.pub/>**
 
 ## 功能
 
@@ -46,7 +46,7 @@ U77 存档名为 <code>SFH3_SO_RFJJj3545jhH_MHHF.sol</code>；编辑器会自动
 Settings -> Pages -> Build and deployment -> Source = GitHub Actions
 ~~~
 
-之后推送 <code>main</code> 即可自动部署到 <https://moefield.github.io/sfh3_editor/>。
+之后推送 <code>main</code> 即可自动部署到 <https://sfh3.miku.pub/>。GitHub Pages 原始地址 <https://moefield.github.io/sfh3_editor/> 会跳转到这个自定义域名。
 
 本地预览（不需要构建）：
 
