@@ -173,6 +173,14 @@
   .diag-item.warn { border-color: var(--warn); }
   .diag-item.info { border-color: var(--accent); }
   .diag-item code { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; word-break: break-all; }
+  .avatar-card { display: flex; gap: 14px; align-items: stretch; }
+  .avatar-stage { flex: 0 0 190px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0b1015; display: flex; align-items: center; justify-content: center; min-height: 220px; }
+  .avatar-stage svg { width: 100%; height: auto; display: block; }
+  .avatar-side { flex: 1; min-width: 0; }
+  .avatar-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .avatar-swatches { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .avatar-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); padding: 0; cursor: pointer; }
+  .avatar-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
   .class-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
   .class-checks label { display: flex; align-items: center; gap: 7px; }
   textarea.code { width: 100%; min-height: 90px; resize: vertical; font: 12px/1.5 "SFMono-Regular", Consolas, monospace; }
@@ -203,6 +211,8 @@
     .sidebar { flex: none; }
     .nav-list { flex-direction: row; flex-wrap: wrap; }
     .hero-layout, .weapon-grid { grid-template-columns: 1fr; }
+    .avatar-card { flex-direction: column; }
+    .avatar-stage { flex: none; }
     .perk-row { grid-template-columns: 65px 1fr; }
   }
 </style>
@@ -287,6 +297,7 @@
   <script src="amf.js"></script>
   <script src="data.js"></script>
   <script src="core.js"></script>
+  <script src="avatar.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

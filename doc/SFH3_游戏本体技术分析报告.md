@@ -404,7 +404,7 @@ getUnitExp(level) = 4 + level × 1.4         // 返回类型 uint
 | &gt;100 且 ≤200 | 0.5 | 0.5 |
 | ≤100 | 0.01 | 0.01 |
 
-正常新英雄：<code>level=1</code>、<code>status=400</code>、外观 <code>color=irand(1,6)</code>、<code>face=irand(1,3)</code>、<code>skin=irand(1,8)</code>、<code>hair=irand(1,12)</code>、<code>head/body=frames</code> 随机项；<code>trait</code> 从职业 <code>traits</code> 抽取，<code>flaw</code> 从 18 个缺陷抽取，<code>streak</code> 从职业 <code>streaks</code> 抽取。
+正常新英雄：<code>level=1</code>、<code>status=400</code>、外观 <code>color=irand(1,6)</code>、<code>face=irand(1,3)</code>、<code>skin=irand(1,8)</code>、<code>hair=irand(1,12)</code>、<code>head/body=frames</code> 随机项；<code>trait</code> 从职业 <code>traits</code> 抽取，<code>flaw</code> 从 18 个缺陷抽取，<code>streak</code> 从职业 <code>streaks</code> 抽取。剧情起始英雄还使用 <code>starter1</code> 的 <code>hair=13</code> 这类特殊值；编辑器的发型范围包含 13。
 
 证据：<code>Stats_Classes.as:54-99</code>、<code>Stats_Classes.as:101-380</code>、<code>Stats_Classes.as:597-675</code>、<code>UnitInfo.as:136-158</code>。
 
@@ -769,6 +769,7 @@ case "workshopItem":
 - **版本目录**：<code>english</code>、<code>pzwboy</code>、<code>u77</code>、<code>xbkp</code> 四个 profile；U77 使用中文武器 ID，XBKP 使用 <code>classOverrides.xbkp.akq</code>。名称显示按 profile 选择 <code>name/pzwboyName/u77Name/xbkpName</code>。
 - **不静默修复缺陷**：打开时只诊断；<code>detect1/regen1</code> 保留并警告。英雄页的 <code>flaw</code> 下拉按“正常缺陷（type 3，负向）/ 配对增益（clash 指向缺陷）/ 其他跨类型词条”分组，并提供“切换为配对词条”控件；另有“按正常招募规则恢复为缺陷”按钮，点击后才把 <code>detect1→detect0</code>、<code>regen1→regen0</code>（有 <code>clash</code> 时按 clash，否则取第一个 type=3）。
 - **同类词条槽**：<code>trait</code>、<code>streak</code>、<code>weaponMod</code>、<code>armorMod</code> 与 <code>flaw</code> 一样，读档只按 ID 查表、不校验 type；下拉均提供“正常来源 + 其他词条（可读取）”分组，避免把跨类型值误判为损坏。
+- **外观预览**：英雄页新增示意 SVG 头像，按职业、面部、肤色、发型、配色生成，并提供配色/肤色色板点选；<code>head/body</code> 是游戏动画帧号，只显示在预览角标，不逐帧还原 SWF 精灵。
 - **关卡**：60 个 0～3 下拉；显示长度、挑战标记、任务模式/地图/队伍；支持扩展、追加、删除末关、全部设为普通/困难/疯狂；不再把 2/3 降成 1。
 - **蓝图**：按 55 项 <code>itemAr</code> 提供名称选择器；诊断检查下标范围和 <code>bpBuilt</code> 的 11 个 type 覆盖；提供“补齐 bpBuilt 每类一件”（使用 11 个内置 bp 武器）。
 - **成就**：21 个复选框，按 achOrder 下标增删；保留未知下标并诊断；<code>achOb</code> JSON 编辑。
@@ -785,6 +786,7 @@ case "workshopItem":
 | 文件 | 作用 |
 | --- | --- |
 | <code>web/core.js</code> | 纯数据层：profile/名称解析/蓝图/诊断/正常化，Node 可测 |
+| <code>web/avatar.js</code> | 外观示意预览：职业/肤色/发型/面部/配色 → SVG（不逐帧还原 UnitMC） |
 | <code>web/data.js</code> | 由 <code>tools/extract_data.py</code> 从四版源码生成，含 66 武器/9 职业/109 词条/21 成就/60 任务 |
 | <code>tools/extract_data.py</code> | 解析 <code>addItem</code> 调用，生成数据目录；避免手工维护 ID 表 |
 | <code>tests/test_amf.js</code> | 字节级往返、特殊类型、循环引用、非法输入 |

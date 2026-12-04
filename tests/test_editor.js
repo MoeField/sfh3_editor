@@ -22,6 +22,13 @@ const {fileFrom, root} = require('./dom-mock');
     editor.render();
   }
 
+  // 英雄页应包含外观预览 SVG。
+  state.tab = 'heroes';
+  editor.render();
+  assert(editor.els.content.innerHTML.includes('avatarStage'), '英雄页应包含外观预览容器');
+  assert(editor.els.content.innerHTML.includes('外观预览'), '英雄页应包含外观预览标题');
+  assert(editor.els.content.innerHTML.includes('<svg'), '外观预览应生成 SVG');
+
   // 未修改时应当字节级复原样本（验证 AMF 字符串/trait 表）。
   const out = editor.buildValidated();
   assert.strictEqual(Buffer.compare(Buffer.from(out), bytes), 0, '未修改导出的字节应与样本一致');

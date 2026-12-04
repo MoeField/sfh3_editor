@@ -4,7 +4,8 @@
   var AmfSol = window.AmfSol;
   var DATA = window.SFH3_DATA;
   var Core = window.SFH3Core;
-  if (!AmfSol || !DATA || !Core) throw new Error('存档编解码器、游戏数据或核心逻辑未加载');
+  var Avatar = window.SFH3Avatar;
+  if (!AmfSol || !DATA || !Core || !Avatar) throw new Error('存档编解码器、游戏数据、核心逻辑或外观预览未加载');
   Core.init(DATA);
   var AmfInt = AmfSol.AmfInt;
   var Amf3Value = AmfSol.Amf3Value;
@@ -657,6 +658,86 @@
     }));
   }
 
+  function avatarHero(hero) {
+    return {
+      cls: hero.cls,
+      level: intVal(hero.level),
+      head: intVal(hero.head),
+      body: intVal(hero.body),
+      face: intVal(hero.face),
+      skin: intVal(hero.skin),
+      hair: intVal(hero.hair),
+      color: intVal(hero.color)
+    };
+  }
+
+  function readPreviewHero(hero) {
+    var out = avatarHero(hero);
+    ['head', 'body', 'face', 'skin', 'hair', 'color'].forEach(function (key) {
+      var input = els.content.querySelector('[data-h="' + key + '"]');
+      if (input) {
+        var n = Number(input.value);
+        if (Number.isFinite(n)) out[key] = n;
+      }
+    });
+    return out;
+  }
+
+  function avatarMeta(hero) {
+    var rows = [
+      ['职业', className(hero.cls)],
+      ['等级', hero.level],
+      ['面部', hero.face],
+      ['肤色', hero.skin],
+      ['发型', hero.hair],
+      ['配色', hero.color],
+      ['头部帧', hero.head],
+      ['身体帧', hero.body]
+    ];
+    return rows.map(function (row) {
+      var title = (row[0] === '头部帧' || row[0] === '身体帧')
+        ? '游戏动画帧号；示意头像不逐帧还原原画'
+        : '';
+      var value = (typeof row[1] === 'number' && !Number.isFinite(row[1])) ? '-' : row[1];
+      return '<span class="badge" title="' + esc(title) + '">' + esc(row[0]) + ' ' + esc(value) + '</span>';
+    }).join('');
+  }
+
+  function avatarCard(hero) {
+    var plain = avatarHero(hero);
+    var color = Number.isFinite(plain.color) ? Math.max(1, Math.min(6, plain.color)) : 1;
+    var skin = Number.isFinite(plain.skin) ? Math.max(1, Math.min(8, plain.skin)) : 1;
+    var colorSwatches = Avatar.palettes.cloth.map(function (palette, index) {
+      return '<button class="avatar-swatch' + (index + 1 === color ? ' active' : '') +
+        '" data-color-swatch="' + (index + 1) + '" style="background:' + palette.main +
+        '" title="配色 ' + (index + 1) + '" aria-label="配色 ' + (index + 1) + '"></button>';
+    }).join('');
+    var skinSwatches = Avatar.palettes.skin.map(function (tone, index) {
+      return '<button class="avatar-swatch' + (index + 1 === skin ? ' active' : '') +
+        '" data-skin-swatch="' + (index + 1) + '" style="background:' + tone +
+        '" title="肤色 ' + (index + 1) + '" aria-label="肤色 ' + (index + 1) + '"></button>';
+    }).join('');
+    return '<div class="card avatar-card">' +
+      '<div class="avatar-stage" id="avatarStage">' + Avatar.render(plain, className(plain.cls)) + '</div>' +
+      '<div class="avatar-side">' +
+        '<div class="card-head"><div class="card-title">外观预览</div><span class="badge">示意</span></div>' +
+        '<div class="hint">按职业、面部、肤色、发型、配色生成风格化头像；head/body 是游戏动画帧号，不逐帧还原原画。</div>' +
+        '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
+        '<div class="avatar-swatches" aria-label="配色">' + colorSwatches + '</div>' +
+        '<div class="avatar-swatches" aria-label="肤色">' + skinSwatches + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function updateAvatarPreview(hero) {
+    var stage = document.getElementById('avatarStage');
+    if (!stage) return;
+    var plain = readPreviewHero(hero);
+    stage.innerHTML = Avatar.render(plain, className(plain.cls));
+    var meta = document.getElementById('avatarMeta');
+    if (meta) meta.innerHTML = avatarMeta(plain);
+  }
+
   function renderHeroes() {
     if (!heroes().length) {
       els.content.innerHTML = '<div class="card">heroes 为空或不是数组。请到“诊断”页查看。</div>';
@@ -712,7 +793,7 @@
         '<button id="addHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>新增</button>' +
         '<button id="duplicateHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>复制</button>' +
         '<button id="deleteHeroBtn" class="danger" ' + (heroes().length <= 1 ? 'disabled' : '') + '>删除</button></div></div>' +
-      '<div style="min-width:0"><div class="card"><div class="card-title">基础资料</div><div class="form-grid">' +
+      '<div style="min-width:0">' + avatarCard(hero) + '<div class="card"><div class="card-title">基础资料</div><div class="form-grid">' +
         field('名称', '<input data-h="name" value="' + esc(hero.name) + '">') +
         field('职业', '<select data-h="cls">' + optionTags(DATA.classes.map(function (item) { return item.id; }), hero.cls, function (id) {
           var item = Core.classById(state.profile, id); return (item ? className(id) : id) + ' [' + id + ']';
@@ -738,8 +819,19 @@
       '<div class="tools" style="margin-top:10px"><button id="normalizeFlawBtn">按正常招募规则恢复为缺陷</button></div>' +
       '<div class="subsection"><h3>外观</h3><div class="form-grid">' +
         ['head', 'body', 'face', 'skin', 'hair', 'color'].map(function (key) {
-          var labels = {head: '头部帧', body: '身体帧', face: '面部', skin: '肤色', hair: '发型', color: '颜色'};
-          return field(labels[key], '<input type="number" min="0" data-h="' + key + '" data-kind="int" value="' + intVal(hero[key]) + '">');
+          var labels = {head: '头部帧', body: '身体帧', face: '面部', skin: '肤色', hair: '发型', color: '配色'};
+          var ranges = {
+            face: [1, 2, 3],
+            skin: [1, 2, 3, 4, 5, 6, 7, 8],
+            hair: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            color: [1, 2, 3, 4, 5, 6]
+          };
+          var control = ranges[key]
+            ? '<select data-h="' + key + '" data-kind="int">' +
+                optionTags(ranges[key], intVal(hero[key]), function (v) { return labels[key] + ' ' + v; }) +
+              '</select>'
+            : '<input type="number" min="0" data-h="' + key + '" data-kind="int" value="' + intVal(hero[key]) + '">';
+          return field(labels[key], control);
         }).join('') + '</div></div>' +
       '<div class="subsection"><h3>技能候选与选择</h3>' + perkRows + '</div>' +
       '<div class="subsection"><h3>模组</h3><div class="form-grid">' +
@@ -808,6 +900,23 @@
           Core.normalizeHeroClass(state.profile, hero);
           wrapHeroPerks(hero);
         }
+        markDirty(); render();
+      });
+    });
+    els.content.querySelectorAll('[data-h]').forEach(function (input) {
+      if (['head', 'body', 'face', 'skin', 'hair', 'color'].indexOf(input.dataset.h) !== -1) {
+        input.addEventListener('input', function () { updateAvatarPreview(hero); });
+      }
+    });
+    els.content.querySelectorAll('[data-color-swatch]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        hero.color = makeIntLike(Number(button.dataset.colorSwatch), hero.color);
+        markDirty(); render();
+      });
+    });
+    els.content.querySelectorAll('[data-skin-swatch]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        hero.skin = makeIntLike(Number(button.dataset.skinSwatch), hero.skin);
         markDirty(); render();
       });
     });
