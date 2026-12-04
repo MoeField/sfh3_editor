@@ -52,6 +52,8 @@
   function AmfInt(value) {
     this.value = value;
   }
+  // 纯数据层（core.js / 测试）用这个标记识别 AMF3 int，避免误判普通对象。
+  Object.defineProperty(AmfInt.prototype, '__amfInt', {value: true});
   AmfInt.prototype.toJSON = function () {
     return this.value;
   };
@@ -341,8 +343,19 @@
     }
   }
 
-  function writeAmf3RawString(w, s) {
-    var bytes = encodeUtf8(String(s));
+  function writeAmf3RawString(w, s, ctx) {
+    s = String(s);
+    // AMF3 字符串表：空字符串按规范内联为 0x01 且不进入表；非空字符串
+    // 第一次内联写入，之后写 (index << 1) 引用。SOL 的整个数据体共享一套表。
+    if (ctx && ctx.strings && s !== '') {
+      var index = ctx.strings.get(s);
+      if (index !== undefined) {
+        writeAmf3U29(w, index << 1);
+        return;
+      }
+      ctx.strings.set(s, ctx.strings.size);
+    }
+    var bytes = encodeUtf8(s);
     if (bytes.length === 0) {
       writeAmf3U29(w, 1);
       return;
@@ -370,13 +383,23 @@
     }
     var className = meta ? meta.className : '';
     var sealedSet = new Set(sealed);
+    var traitKey = JSON.stringify([className, sealed, dynamic]);
 
-    var header = 1 | 2 | (dynamic ? 8 : 0) | (sealed.length << 4);
-    writeAmf3U29(w, header);
-    writeAmf3RawString(w, className);
-    sealed.forEach(function (name) {
-      writeAmf3RawString(w, name);
-    });
+    // AMF3 trait 表与对象引用表相互独立。相同 trait 只在第一次内联写
+    // 完整头、类名和 sealed 名，后续对象写 (traitIndex << 2) 引用。
+    var traitIndex = ctx && ctx.traits ? ctx.traits.get(traitKey) : undefined;
+    if (traitIndex !== undefined) {
+      writeAmf3U29(w, (traitIndex << 2) | 1);
+    } else {
+      if (ctx && ctx.traits) ctx.traits.set(traitKey, ctx.traits.size);
+      if (sealed.length > 15) throw new AmfError('AMF3 sealed 字段超过 15 个');
+      var header = 1 | 2 | (dynamic ? 8 : 0) | (sealed.length << 4);
+      writeAmf3U29(w, header);
+      writeAmf3RawString(w, className, ctx);
+      sealed.forEach(function (name) {
+        writeAmf3RawString(w, name, ctx);
+      });
+    }
     sealed.forEach(function (name) {
       writeAmf3Value(w, obj[name], ctx, depth + 1);
     });
@@ -387,7 +410,7 @@
       });
       keys.forEach(function (key) {
         if (sealedSet.has(key)) return;
-        writeAmf3RawString(w, key);
+        writeAmf3RawString(w, key, ctx);
         writeAmf3Value(w, obj[key], ctx, depth + 1);
       });
       writeAmf3U29(w, 1); // 空字符串结束动态部分
@@ -410,7 +433,7 @@
       return;
     }
     if (typeof v === 'number') { w.u8(0x05); w.f64(v); return; }
-    if (typeof v === 'string') { w.u8(0x06); writeAmf3RawString(w, v); return; }
+    if (typeof v === 'string') { w.u8(0x06); writeAmf3RawString(w, v, ctx); return; }
     if (v instanceof Date) {
       w.u8(0x08);
       writeAmf3RefOrInline(w, v, ctx, function () {
@@ -586,14 +609,14 @@
     if (typeof v === 'string') { writeAmf0StringValue(w, v); return; }
     if (v instanceof Amf3Value) {
       w.u8(0x11);
-      if (!ctx.amf3) ctx.amf3 = { objects: new Map() };
+      if (!ctx.amf3) ctx.amf3 = { objects: new Map(), strings: new Map(), traits: new Map() };
       writeAmf3Value(w, v.value, ctx.amf3, 0);
       return;
     }
     if (v instanceof AmfByteArray) {
       // AMF0 没有 ByteArray，用 0x11 切到 AMF3 编码
       w.u8(0x11);
-      if (!ctx.amf3) ctx.amf3 = { objects: new Map() };
+      if (!ctx.amf3) ctx.amf3 = { objects: new Map(), strings: new Map(), traits: new Map() };
       writeAmf3Value(w, v, ctx.amf3, 0);
       return;
     }
@@ -719,9 +742,9 @@
   function buildSol(parsed) {
     var w = new Writer();
     if (parsed.encoding === AMF3) {
-      var ctx3 = { objects: new Map() };
+      var ctx3 = { objects: new Map(), strings: new Map(), traits: new Map() };
       parsed.entries.forEach(function (value, key) {
-        writeAmf3RawString(w, key);
+        writeAmf3RawString(w, key, ctx3);
         writeAmf3Value(w, value, ctx3);
         w.u8(0);
       });

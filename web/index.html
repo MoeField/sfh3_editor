@@ -163,8 +163,16 @@
   .empty-row { color: var(--muted); text-align: center !important; padding: 18px !important; }
   .category-bar { display: flex; gap: 5px; flex-wrap: wrap; }
   .category-bar button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
-  .stage-grid label { display: flex; align-items: center; gap: 5px; padding: 4px 6px; background: var(--input-bg); border-radius: 5px; font-size: 12px; }
+  .stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+  .stage-grid label { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--input-bg); border-radius: 5px; font-size: 12px; }
+  .stage-grid select { width: 100%; padding: 2px 4px; }
+  .diag-list { margin: 8px 0 0 18px; padding: 0; color: var(--muted); font-size: 12px; }
+  .diag-list li { margin-bottom: 4px; }
+  .diag-item { border-left: 3px solid var(--border); padding: 6px 0 6px 10px; margin-bottom: 8px; }
+  .diag-item.err { border-color: var(--err); }
+  .diag-item.warn { border-color: var(--warn); }
+  .diag-item.info { border-color: var(--accent); }
+  .diag-item code { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; word-break: break-all; }
   .class-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
   .class-checks label { display: flex; align-items: center; gap: 7px; }
   textarea.code { width: 100%; min-height: 90px; resize: vertical; font: 12px/1.5 "SFMono-Regular", Consolas, monospace; }
@@ -227,11 +235,8 @@
       <aside class="sidebar">
         <div class="side-box">
           <h2><label for="profileSelect">数据版本</label></h2>
-          <select id="profileSelect">
-            <option value="standard">标准 / Pzwboy / 西部苦力怕</option>
-            <option value="u77">U77 中文武器 ID</option>
-          </select>
-          <div class="hint" style="margin-top:7px">只切换目录，不改写已有物品 ID。</div>
+          <select id="profileSelect"></select>
+          <div class="hint" style="margin-top:7px">只影响新建物品的 ID 与名称显示，不改写已有 ID。</div>
         </div>
         <div class="side-box">
           <h2>编辑分类</h2>
@@ -241,6 +246,8 @@
             <button class="nav-btn" data-tab="inventory">背包</button>
             <button class="nav-btn" data-tab="store">商店</button>
             <button class="nav-btn" data-tab="progress">关卡与解锁</button>
+            <button class="nav-btn" data-tab="rewards">奖励与待领取</button>
+            <button class="nav-btn" data-tab="diagnostics">诊断</button>
           </div>
         </div>
         <div class="side-box">
@@ -279,6 +286,7 @@
 
   <script src="amf.js"></script>
   <script src="data.js"></script>
+  <script src="core.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
