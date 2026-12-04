@@ -2,12 +2,14 @@
 
 浏览器内的 SFH3 <code>.sol</code> 存档编辑器。解析和写入全部在本地完成，不上传文件。
 
+**网页版地址：<https://moefield.github.io/sfh3_editor/>**
+
 ## 功能
 
 - 读取 AMF3 <code>SharedObject</code>，保留未知根字段和未知 ID。
 - 四个版本 profile：英文原版、Pzwboy 汉化、U77 汉化（中文武器 ID）、西部苦力怕汉化/平衡版（XBKP）。
 - 基础资源、设置、出战队伍。
-- 英雄：等级、经验、状态、缺陷、职业特性、连杀、三组技能、装备、外观、主/副武器。
+- 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
 - 背包：0～10 武器分类、11 武器模组、12 装备/其他词条。
 - 商店 <code>storeItems</code> 与商品类型袋 <code>storeOrder</code>。
 - 关卡 0～3 难度进度、职业蓝图、55 项武器蓝图、21 个成就、<code>achOb</code> 计数。
@@ -29,6 +31,44 @@ Ruffle 的 SharedObject 常见路径：
 ~~~
 
 U77 存档名为 <code>SFH3_SO_RFJJj3545jhH_MHHF.sol</code>；编辑器会自动识别。
+
+## 网页版与 GitHub Pages
+
+网页版是纯静态文件，没有构建步骤；GitHub Pages 直接发布 <code>web/</code> 目录。
+
+- 工作流：<code>.github/workflows/pages.yml</code>
+- 触发：推送到 <code>main</code>，或在 Actions 页面手动 <code>workflow_dispatch</code>
+- 发布内容：<code>web/index.html</code>、<code>amf.js</code>、<code>data.js</code>、<code>core.js</code>、<code>app.js</code>
+
+首次部署时需要在仓库设置里启用 Pages：
+
+~~~text
+Settings -> Pages -> Build and deployment -> Source = GitHub Actions
+~~~
+
+之后推送 <code>main</code> 即可自动部署到 <https://moefield.github.io/sfh3_editor/>。
+
+本地预览（不需要构建）：
+
+~~~bash
+cd sfh3_editor
+python3 -m http.server --directory web 8000
+# 打开 http://127.0.0.1:8000/
+~~~
+
+## 项目结构
+
+| 路径 | 说明 |
+| --- | --- |
+| <code>web/</code> | 纯前端网页版，无构建步骤、无第三方运行时依赖 |
+| <code>web/amf.js</code> | AMF0 / AMF3 与 <code>.sol</code> 编解码 |
+| <code>web/data.js</code> | 由反编译源码生成的武器/职业/词条/成就/任务目录 |
+| <code>web/core.js</code> | 版本 profile、名称解析、蓝图、诊断、正常化 |
+| <code>web/app.js</code> | 编辑器界面与存档修改逻辑 |
+| <code>tools/extract_data.py</code> | 从四套 <code>decompiled/</code> 目录生成 <code>data.js</code> |
+| <code>tests/</code> | AMF、core、DOM mock 测试 |
+| <code>doc/</code> | 技术报告与存档结构笔记 |
+| <code>.github/workflows/pages.yml</code> | GitHub Pages 自动部署工作流（上传 <code>web/</code>） |
 
 ## 版本说明
 
@@ -73,6 +113,13 @@ node tests/test_editor.js
 
 - [游戏本体技术分析报告](doc/SFH3_游戏本体技术分析报告.md)
 - [存档结构笔记](doc/存档结构.md)
+
+## 参考资料
+
+- [Fandom：SFH 3 Hero customization guide（WIP）](<https://strike-force-heroes-3.fandom.com/wiki/User_blog:Ivilok_enderos/SFH_3_Hero_customization_guide_(Traits,weapon_%27upgrades%27...wip)>)：字段名/数组位置的旁证；部分 ID 数量和数值与源码不一致，详见技术报告附录 F。
+- [百度贴吧：7499269153](https://tieba.baidu.com/p/7499269153)：当前被百度安全验证拦截，未能直接读取正文。
+- [K73：战火英雄3存档修改教程](https://www.k73.com/glzq/103239.html)：2015 年转载的贴吧入门教程，主要是找 <code>.sol</code> 与 FlashSolEditor 操作。
+- [Bilibili：战火英雄游玩及存档（包含避坑）](https://www.bilibili.com/read/cv15520682/)：存档替换前关闭游戏、备份，以及“新获得的英雄/武器先再打一场再保存”的提示。
 
 ## 免责声明
 

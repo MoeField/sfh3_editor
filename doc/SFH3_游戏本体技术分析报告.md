@@ -1046,10 +1046,54 @@ XBKP 的 <code>akq</code> 覆盖值见 2.4；表中显示英文/基础值。<cod
 | <code>GetItem.as</code> | 69-... InitItem；231-236 蓝图；312-345 职业；520-529 建造；567-585 招募；683-700 24 上限 |
 | <code>Stats_Misc.as</code> | 12-14 maxLvl/maxMission；432-447 getLevelReq |
 
-## 附录 F：修订记录
+## 附录 F：外部资料核对
+
+本次查阅了用户给出的两个外部链接，并用源码/样本交叉核对。外部资料只作为线索，不作为最终数据依据。
+
+### F.1 Fandom 博客：SFH 3 Hero customization guide
+
+- 链接：[User_blog:Ivilok_enderos/SFH_3_Hero_customization_guide](<https://strike-force-heroes-3.fandom.com/wiki/User_blog:Ivilok_enderos/SFH_3_Hero_customization_guide_(Traits,weapon_%27upgrades%27...wip)>)
+- 发布时间：2020-12-05，标记为 WIP；作者使用 Minerva 3.5.0 直接编辑 <code>.sol</code>。
+- 有价值的部分：它按 <code>UnitInfo</code> 字段逐项列出 <code>armorMod/body/cls/color/exp/face/flaw/hair/head/level/name/perks/skin/status/streak/trait/weaponMod</code>，并明确说 <code>armorMod</code> 的 ID “也可以用在 Array 12”，<code>weaponMod</code> 存在第 11 个数组。这与源码 <code>getGunType()</code> 的 11/12 分类结论一致。
+- 但它不是完整数据表，且存在与源码不一致的描述：
+
+| 项目 | Fandom 博客 | 源码/编辑器 |
+| --- | --- | --- |
+| <code>cls</code> | 只列 7 个；把 <code>gun</code> 写成 Marksman，缺 <code>sni</code>/<code>akq</code> | 9 个；<code>gun</code> = Gunslinger |
+| <code>flaw</code> | 只列 12 个 | 18 个；缺 <code>butter/explo0/damage0/streak0/length0/tired0</code> 等 |
+| <code>perks</code> | <code>streak1</code> 写 30% quicker；<code>sacrifice</code> 写“-10% 伤害 +10% HP”；<code>reload</code> 重复 | <code>streak1</code> 是 20%；<code>sacrifice</code> 是 +10% 伤害、-10% 生命；无重复 |
+| <code>armorMod</code> | 列表混入 <code>regen1/aim2</code> 等没有 <code>armorname</code> 的 ID；说明可用于 Array 12 | <code>armorAr</code> 15 个；<code>items[12]</code> 接收非 5/9 的词条，二者不是同一集合 |
+| <code>status</code> | Unknown | 默认 400；&gt;300 / &gt;200 / &gt;100 分档 |
+| <code>primary/secondary</code> | level/rarity/upgrades “any info needed” | 4 个持久化字段 + 品质/强化/等级公式 |
+| <code>weaponMod</code> | 只给 8 个示例 | 17 个 <code>weapAr</code> 词条 |
+| <code>trait/streak</code> | 列表不完整，<code>stealth</code> 重复 | <code>traitAr</code> 16、<code>streakAr</code> 16 |
+
+结论：Fandom 博客适合当“字段名/数组位置”的旁证，不适合直接当 ID/数值目录；编辑器继续以 <code>Stats_Perks.addItem</code>/<code>Stats_Guns.addItem</code>/<code>Stats_Classes.addItem</code> 为准。
+
+### F.2 百度贴吧帖子
+
+- 链接：[tieba.baidu.com/p/7499269153](https://tieba.baidu.com/p/7499269153)
+- 访问结果：直接请求和 Jina Reader 都被百度安全验证拦截（HTTP 403），无法读取正文。
+- 可检索到的相关转载：[K73《战火英雄3存档修改教程》](https://www.k73.com/glzq/103239.html)（2015-07-07，注明来源“贴吧”，作者 1172490637）。该文主要是：
+  - 在 <code>AppData</code> 搜索 <code>SFH3_SO_</code> 找 <code>.sol</code>；
+  - 使用 FlashSolEditor 1.5 打开/修改；
+  - 修改前备份、关闭游戏；
+  - 修改人物/武器模型属于“增加可玩性”，过度改数值不推荐。
+- 该转载没有给出结构化的词条/职业/武器 ID 表；且 2015 年早于 Fandom 的 2020 年 WIP。它更像“入门操作教程”，不是数据权威。
+- 另一个可佐证的存档操作说明：[Bilibili《战火英雄游玩及存档（包含避坑）》](https://www.bilibili.com/read/cv15520682/)：替换存档前关闭游戏、备份；刚获得英雄/武器后建议再打一场再保存，否则可能回到获取前的进度。
+
+### F.3 对编辑器的结论
+
+- 不根据外部资料修改 <code>data.js</code>；外部资料中的字段名/数组位置与源码一致的部分已经体现在编辑器中。
+- Fandom 博客中与源码冲突的描述（<code>streak1</code>、<code>sacrifice</code>、<code>flaw</code> 数量、<code>cls</code> 列表等）不采纳。
+- Tieba 帖子如果包含具体修改表，需要正文或截图才能核对；目前无法访问，不能把它当作数据依据。
+- 如果要给用户加“社区速查”，建议先逐项对照源码，标注“社区说法/未验证”，不要直接导入编辑器目录。
+
+## 附录 G：修订记录
 
 - 2026-12-04：初版。新增 SWF 容器解析、四版差异、AMF3 字节级往返、XBKP <code>akq</code>、<code>items[12]</code>/<code>getGunType</code>、<code>bpBuilt</code> 无限循环、奖励槽 bug、编辑器修复清单与测试结果。
 - 与旧 <code>doc/存档结构.md</code> 的差异：旧文默认 <code>blood=0</code>、把 <code>items[12]</code> 主要描述为护甲、未区分 XBKP 的 <code>akq</code>、未记录编辑器已修复状态。本文按四版源码和实际样本修订。
+- 2026-12-04：新增附录 F，核对 Fandom WIP 指南与贴吧/K73 存档教程；外部指南只作旁证，不覆盖源码数据。
 
 ---
 
