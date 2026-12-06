@@ -185,7 +185,8 @@
   .avatar-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); padding: 0; cursor: pointer; }
   .avatar-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
   .asset-portrait { position: relative; width: 240px; height: 208px; overflow: hidden; }
-  .asset-fullbody { position: absolute; left: 0; top: 0; background-image: url('assets/fullbody_nohead.png'); background-repeat: no-repeat; image-rendering: pixelated; }
+  .asset-fullbody { position: absolute; left: 0; top: 0; background-image: url('assets/idle_nohead.png'); background-repeat: no-repeat; image-rendering: pixelated; animation: idleFrames 1.966s steps(59) infinite; }
+  @keyframes idleFrames { from { background-position: 0 0; } to { background-position: calc(-5310px * var(--idle-scale)) 0; } }
   .asset-layer { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
   .avatar-parts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: flex-end; }
   .asset-part { display: flex; flex-direction: column; align-items: center; gap: 4px; }

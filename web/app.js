@@ -749,7 +749,7 @@
     var w = 90 * scale;
     var h = 120 * scale;
     return '<div class="asset-portrait" style="width:' + w + 'px;height:' + h + 'px" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
-      '<div class="asset-fullbody" style="width:' + w + 'px;height:' + h + 'px;background-size:' + w + 'px ' + h + 'px"></div>' +
+      '<div class="asset-fullbody" style="width:' + w + 'px;height:' + h + 'px;--idle-scale:' + scale + ';background-size:' + (5310 * scale) + 'px ' + (120 * scale) + 'px"></div>' +
       '<div class="asset-layer" style="z-index:2;left:' + (-46 * scale) + 'px;top:' + (-14 * scale) + 'px;' + Avatar.style('body', body, scale) + '"></div>' +
       '<div class="asset-layer" style="z-index:3;left:' + (16 * scale) + 'px;top:' + (5 * scale) + 'px;' + Avatar.style('head', head, scale) + '"></div>' +
       '<div class="asset-layer" style="z-index:4;left:' + (34 * scale) + 'px;top:' + (21 * scale) + 'px;' + Avatar.style('face', face, scale) + '"></div>' +
@@ -884,7 +884,7 @@
       '<div class="avatar-stage" id="avatarStage">' + assetPortrait(plain, cls.size) + '</div>' +
       '<div class="avatar-side">' +
         '<div class="card-head"><div class="card-title">外观素材预览</div><span class="badge">游戏素材</span></div>' +
-        '<div class="hint">全身按 <code>2.2 × 职业 size</code> 在卡片内显示（游戏 Menu 为 <code>3.15 × size</code>）；头部用当前 head/hair/face 叠加，body / skin 以部件缩略图展示。head/body 用 <code>值 + color − 1</code> 取帧。</div>' +
+        '<div class="hint">全身播放 <code>UNIT_new_305</code> 的 idle 待机（4～62 帧，30fps），按 <code>2.2 × 职业 size</code> 显示（游戏 Menu 为 <code>3.15 × size</code>）；头部用当前 head/hair/face 叠加，body / skin 以部件缩略图展示。</div>' +
         '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
         '<div class="appearance-check" id="avatarCheck">' + appearanceCheck(plain, cls) + '</div>' +
         '<div class="avatar-parts">' +
