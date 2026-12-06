@@ -30,15 +30,16 @@
     if (loadPromise) return loadPromise;
     loadPromise = Promise.all([
       fetch('assets/parts.json').then(function (r) { return r.json(); }),
-      fetch('unitnew_idle.json').then(function (r) { return r.json(); })
+      fetch('unitnew_idle.json').then(function (r) { return r.json(); }),
+      loadImage('assets/idle_base.png')
     ]).then(function (values) {
-      var parts = values[0], manifest = values[1];
+      var parts = values[0], manifest = values[1], base = values[2];
       return Promise.all(Object.keys(parts).map(function (role) {
         return loadImage(parts[role].file).then(function (img) { return [role, img]; });
       })).then(function (loaded) {
         var images = {};
         loaded.forEach(function (pair) { images[pair[0]] = pair[1]; });
-        cache = {parts: parts, manifest: manifest, images: images};
+        cache = {parts: parts, manifest: manifest, images: images, base: base};
         return cache;
       });
     });
@@ -107,16 +108,18 @@
     var f = data.manifest.frames[frameIndex % data.manifest.frames.length];
     var color = num(hero.color, 1), bodyFrame = num(hero.body, 1) + color - 1;
     var headFrame = num(hero.head, 1) + color - 1;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.drawImage(data.base, frameIndex * 90, 0, 90, 120, 0, 0, 90, 120);
+    ctx.restore();
     var parts = {};
     f.parts.forEach(function (p) { parts[p.name] = p; });
-    var headMatrix = parts.head && parts.head.matrix;
-    for (var i = 0; i < ORDER.length; i++) {
-      var name = ORDER[i], p = parts[name], role = ROLES[name];
-      if (!p || !role) continue;
+    ['body','waist','head'].forEach(function (name) {
+      var p = parts[name], role = ROLES[name];
+      if (!p || !role) return;
       var frame = role === 'head' ? headFrame : bodyFrame;
       drawPart(ctx, data, role, frame, p.matrix, scale);
-      // The exported head frame already includes face/hair children; never overlay them again.
-    }
+    });
   }
 
   function mount(canvas, hero, size) {

@@ -10,7 +10,7 @@
 - 四个版本 profile：英文原版、Pzwboy 汉化、U77 汉化（中文武器 ID）、西部苦力怕汉化/平衡版（XBKP）。
 - 基础资源、设置、出战队伍。
 - 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
-- 外观预览：Canvas 播放 <code>UNIT_new_305</code> idle 待机（4～62 帧，30fps），按每帧 matrix + 内容 bbox 绘制当前 <code>head / body / waist / arm / leg</code> 部件；head 帧已含默认 face/hair，<code>body / skin</code> 等也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。
+- 外观预览：Canvas 播放 <code>UNIT_new_305</code> idle 待机（4～62 帧，30fps）；底图保留躯干/四肢，叠加当前 <code>head / body / waist</code> 帧，head 帧已含默认 face/hair；<code>body / skin</code> 等也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。
 - 职业外观修正：检测到 <code>head/body</code> 不属于当前职业 <code>frames</code> 时，提供“按职业修正 / 全部修正”；坏存档的典型症状是所有职业都写成 <code>81/81</code>。
 - 武器展示：英雄预览显示主/副武器槽，使用解包的 <code>DefineSprite_844</code> 枪械图标，并显示名称、等级、品质、强化和 type。品质 3 按游戏规则使用 <code>namePerf</code> 名称，并取 <code>枪械帧 + 3</code> 的外观。
 - 标题旁显示 <code>vDDHHMM</code> 构建版本（日+小时+分钟），用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。

@@ -880,7 +880,7 @@
       '<div class="avatar-stage" id="avatarStage">' + assetPortrait(plain, cls.size) + '</div>' +
       '<div class="avatar-side">' +
         '<div class="card-head"><div class="card-title">外观素材预览</div><span class="badge">游戏素材</span></div>' +
-        '<div class="hint">全身播放 <code>UNIT_new_305</code> 的 idle 待机（4～62 帧，30fps），按 <code>2.2 × 职业 size</code> 显示（游戏 Menu 为 <code>3.15 × size</code>）；头部使用当前 head 帧（已含默认 face/hair），body/waist/arms/legs 逐帧绘制。</div>' +
+        '<div class="hint">全身播放 <code>UNIT_new_305</code> 的 idle 待机（4～62 帧，30fps），按 <code>2.2 × 职业 size</code> 显示（游戏 Menu 为 <code>3.15 × size</code>）；底图保留躯干/四肢，叠加当前 head/body/waist 帧（head 帧已含默认 face/hair）。</div>' +
         '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
         '<div class="appearance-check" id="avatarCheck">' + appearanceCheck(plain, cls) + '</div>' +
         '<div class="avatar-parts">' +
