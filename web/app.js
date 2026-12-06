@@ -696,17 +696,38 @@
     ];
     return rows.map(function (row) {
       var title = (row[0] === '头部帧' || row[0] === '身体帧')
-        ? '游戏动画帧号；示意头像不逐帧还原原画'
+        ? '游戏动画帧号；头像/部件按解包精灵帧显示'
         : '';
       var value = (typeof row[1] === 'number' && !Number.isFinite(row[1])) ? '-' : row[1];
       return '<span class="badge" title="' + esc(title) + '">' + esc(row[0]) + ' ' + esc(value) + '</span>';
     }).join('');
   }
 
+  function assetPortrait(plain) {
+    var head = Avatar.headFrame(plain.head, plain.color);
+    var hair = Avatar.hairFrame(plain.hair);
+    var face = Avatar.faceFrame(plain.face);
+    return '<div class="asset-portrait" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
+      '<div class="asset-layer" style="z-index:1;left:16px;top:16px;' + Avatar.style('head', head, 4) + '"></div>' +
+      '<div class="asset-layer" style="z-index:2;left:88px;top:80px;' + Avatar.style('face', face, 4) + '"></div>' +
+      '<div class="asset-layer" style="z-index:3;left:24px;top:72px;' + Avatar.style('hair', hair, 4) + '"></div>' +
+    '</div>';
+  }
+
+  function assetPart(sheet, frame, label, scale) {
+    return '<div class="asset-part"><div class="asset-thumb" style="' + Avatar.style(sheet, frame, scale) +
+      '" title="' + esc(sheet + ' 帧 ' + frame) + '"></div><span>' + esc(label) + '</span></div>';
+  }
+
   function avatarCard(hero) {
     var plain = avatarHero(hero);
     var color = Number.isFinite(plain.color) ? Math.max(1, Math.min(6, plain.color)) : 1;
     var skin = Number.isFinite(plain.skin) ? Math.max(1, Math.min(8, plain.skin)) : 1;
+    var head = Avatar.headFrame(plain.head, plain.color);
+    var body = Avatar.bodyFrame(plain.body, plain.color);
+    var hair = Avatar.hairFrame(plain.hair);
+    var face = Avatar.faceFrame(plain.face);
+    var skinFrame = Avatar.skinFrame(plain.skin);
     var colorSwatches = Avatar.palettes.cloth.map(function (palette, index) {
       return '<button class="avatar-swatch' + (index + 1 === color ? ' active' : '') +
         '" data-color-swatch="' + (index + 1) + '" style="background:' + palette.main +
@@ -718,11 +739,17 @@
         '" title="肤色 ' + (index + 1) + '" aria-label="肤色 ' + (index + 1) + '"></button>';
     }).join('');
     return '<div class="card avatar-card">' +
-      '<div class="avatar-stage" id="avatarStage">' + Avatar.render(plain, className(plain.cls)) + '</div>' +
+      '<div class="avatar-stage" id="avatarStage">' + assetPortrait(plain) + '</div>' +
       '<div class="avatar-side">' +
-        '<div class="card-head"><div class="card-title">外观预览</div><span class="badge">示意</span></div>' +
-        '<div class="hint">按职业、面部、肤色、发型、配色生成风格化头像；head/body 是游戏动画帧号，不逐帧还原原画。</div>' +
+        '<div class="card-head"><div class="card-title">外观素材预览</div><span class="badge">游戏素材</span></div>' +
+        '<div class="hint">头像由解包的 head / hair / face 精灵叠加；body / skin 以部件缩略图展示。数值是游戏帧号。</div>' +
         '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
+        '<div class="avatar-parts">' +
+          assetPart('body', body, '身体/背包 ' + body, 0.7) +
+          assetPart('hair', hair, '发型 ' + hair, 1.5) +
+          assetPart('face', face, '面部 ' + face, 1.5) +
+          assetPart('skin', skinFrame, '肤色 ' + skinFrame, 1.5) +
+        '</div>' +
         '<div class="avatar-swatches" aria-label="配色">' + colorSwatches + '</div>' +
         '<div class="avatar-swatches" aria-label="肤色">' + skinSwatches + '</div>' +
       '</div>' +
@@ -733,7 +760,7 @@
     var stage = document.getElementById('avatarStage');
     if (!stage) return;
     var plain = readPreviewHero(hero);
-    stage.innerHTML = Avatar.render(plain, className(plain.cls));
+    stage.innerHTML = assetPortrait(plain);
     var meta = document.getElementById('avatarMeta');
     if (meta) meta.innerHTML = avatarMeta(plain);
   }

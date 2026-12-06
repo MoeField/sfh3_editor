@@ -10,7 +10,7 @@
 - 四个版本 profile：英文原版、Pzwboy 汉化、U77 汉化（中文武器 ID）、西部苦力怕汉化/平衡版（XBKP）。
 - 基础资源、设置、出战队伍。
 - 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
-- 外观预览：按职业、面部、肤色、发型、配色生成风格化 SVG 头像，支持配色/肤色色板点选。
+- 外观预览：用解包的 <code>head / hair / face</code> 精灵拼接头像，显示 <code>body / skin</code> 等部件缩略图，支持配色/肤色色板点选。
 - 背包：0～10 武器分类、11 武器模组、12 装备/其他词条。
 - 商店 <code>storeItems</code> 与商品类型袋 <code>storeOrder</code>。
 - 关卡 0～3 难度进度、职业蓝图、55 项武器蓝图、21 个成就、<code>achOb</code> 计数。
@@ -65,7 +65,8 @@ python3 -m http.server --directory web 8000
 | <code>web/amf.js</code> | AMF0 / AMF3 与 <code>.sol</code> 编解码 |
 | <code>web/data.js</code> | 由反编译源码生成的武器/职业/词条/成就/任务目录 |
 | <code>web/core.js</code> | 版本 profile、名称解析、蓝图、诊断、正常化 |
-| <code>web/avatar.js</code> | 外观示意预览（职业/肤色/发型/面部/配色 → SVG） |
+| <code>web/avatar.js</code> | 解包精灵表索引与字段映射（head/body/hair/face/skin） |
+| <code>web/assets/</code> | 从 SWF 导出的头/身体/头发/面部/皮肤精灵表 |
 | <code>web/app.js</code> | 编辑器界面与存档修改逻辑 |
 | <code>tools/extract_data.py</code> | 从四套 <code>decompiled/</code> 目录生成 <code>data.js</code> |
 | <code>tests/</code> | AMF、core、DOM mock 测试 |

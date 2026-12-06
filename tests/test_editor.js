@@ -26,8 +26,9 @@ const {fileFrom, root} = require('./dom-mock');
   state.tab = 'heroes';
   editor.render();
   assert(editor.els.content.innerHTML.includes('avatarStage'), '英雄页应包含外观预览容器');
-  assert(editor.els.content.innerHTML.includes('外观预览'), '英雄页应包含外观预览标题');
-  assert(editor.els.content.innerHTML.includes('<svg'), '外观预览应生成 SVG');
+  assert(editor.els.content.innerHTML.includes('外观素材预览'), '英雄页应包含外观素材预览标题');
+  assert(editor.els.content.innerHTML.includes('assets/head.png'), '外观预览应使用解包的头像素材');
+  assert(editor.els.content.innerHTML.includes('asset-portrait'), '外观预览应包含素材拼接头像');
 
   // 未修改时应当字节级复原样本（验证 AMF 字符串/trait 表）。
   const out = editor.buildValidated();
