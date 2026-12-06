@@ -59,7 +59,7 @@
     var tr = (tag.match(/transform="([^"]+)"/) || [])[1] || 'matrix(1,0,0,1,0,0)';
     var url = cellDataUrl(data, role, frame);
     var img = '<g transform="' + tr + '"><image x="' + (-m.registration[0]) + '" y="' + (-m.registration[1]) +
-      '" width="' + m.cw + '" height="' + m.ch + '" href="' + url + '"/></g>';
+      '" width="' + m.cw + '" height="' + m.ch + '" style="image-rendering:pixelated" href="' + url + '"/></g>';
     return svg.replace(tag, img);
   }
 
