@@ -112,14 +112,8 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.drawImage(data.base, frameIndex * 90, 0, 90, 120, 0, 0, 90, 120);
     ctx.restore();
-    var parts = {};
-    f.parts.forEach(function (p) { parts[p.name] = p; });
-    ['body','waist','head'].forEach(function (name) {
-      var p = parts[name], role = ROLES[name];
-      if (!p || !role) return;
-      var frame = role === 'head' ? headFrame : bodyFrame;
-      drawPart(ctx, data, role, frame, p.matrix, scale);
-    });
+    // Keep the authored UNIT_new full body intact until the runtime body/head
+    // frame mapping is resolved; do not overlay part frames here.
   }
 
   function mount(canvas, hero, size) {
