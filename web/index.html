@@ -310,6 +310,14 @@
   </div>
 
   <script src="version.js"></script>
+  <script>
+    (function () {
+      if (!window.SFH3_BUILD) return;
+      var el = document.getElementById('buildVersion');
+      if (el) el.textContent = 'v' + window.SFH3_BUILD;
+      document.title = '战火英雄3 存档编辑器 · v' + window.SFH3_BUILD;
+    })();
+  </script>
   <script src="amf.js"></script>
   <script src="data.js"></script>
   <script src="core.js"></script>

@@ -25,6 +25,7 @@ jobs:
         run: |
           VERSION=$(TZ=Asia/Shanghai date +%d%H%M)
           printf 'window.SFH3_BUILD = "%s";\n' "$VERSION" > web/version.js
+          sed -i -E 's/(src="[a-zA-Z0-9_]+\.js)"/\1?v='"$VERSION"'"/g' web/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
