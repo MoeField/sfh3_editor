@@ -79,8 +79,9 @@
     var hb = data.parts.head.bboxes[headFrame - 1] || [0, 0, 0, 0];
     var fb = data.parts.face.bboxes[face - 1] || [0, 0, 0, 0];
     var rb = data.parts.hair.bboxes[hair - 1] || [0, 0, 0, 0];
-    var faceOff = [fb[0] - hb[0], fb[1] - hb[1]];
-    var hairOff = [rb[0] - hb[0], rb[1] - hb[1]];
+    // head sprite children: face at (-7.7,-20.35), hair at (-16.65,-28.2)
+    var faceOff = [-7.7 + fb[0] - hb[0], -20.35 + fb[1] - hb[1]];
+    var hairOff = [-16.65 + rb[0] - hb[0], -28.2 + rb[1] - hb[1]];
     function layer(role, f, ox, oy) {
       var m = data.parts[role], img = data.images[role];
       var idx = f - 1, col = idx % m.cols, row = Math.floor(idx / m.cols);
@@ -114,8 +115,7 @@
       if (!p || !role) continue;
       var frame = role === 'head' ? headFrame : bodyFrame;
       drawPart(ctx, data, role, frame, p.matrix, scale);
-      // face/hair are already baked into the exported head frame; overlaying them
-      // with guessed offsets creates a second face. Draw the head only for now.
+      // The exported head frame already includes face/hair children; never overlay them again.
     }
   }
 
