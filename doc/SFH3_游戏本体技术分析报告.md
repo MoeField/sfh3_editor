@@ -591,8 +591,8 @@ heroes squad items funds day storeItems storeOrder justHired lastDaily
 | <code>flaw</code> | String/null | 单个缺陷/词条 ID | 不检查 type=3 |
 | <code>perks</code> | Array | 三组 <code>[候选1,候选2,选择]</code> | 不检查组数/类型/等级 |
 | <code>exp</code> | Number | 当前等级经验条进度 | 不按等级重算 |
-| <code>head/body</code> | int | 动画帧号 | 正常取职业 frames |
-| <code>face/skin/hair/color</code> | int | 外观 | 正常范围见 4.3 |
+| <code>head/body</code> | int | 头部/身体**基准帧** | 实际显示帧 = 值 + <code>color</code> − 1；正常取职业 frames |
+| <code>face/skin/hair/color</code> | int | 面部帧/肤色帧/发型帧/颜色偏移 | face/skin/hair 直接取帧；color 不是独立调色板 |
 | <code>status</code> | int | 疲劳/状态，默认 400 | 不是 HP |
 | <code>weaponMod</code> | String/null | 武器模组 ID | 不检查 type=5 |
 | <code>armorMod</code> | String/null | 装备模组 ID | 不检查 armorname |

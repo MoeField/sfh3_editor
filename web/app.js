@@ -722,15 +722,15 @@
     var rows = [
       ['职业', className(hero.cls)],
       ['等级', hero.level],
-      ['面部', hero.face],
-      ['肤色', hero.skin],
-      ['发型', hero.hair],
-      ['配色', hero.color],
-      ['头部帧', hero.head],
-      ['身体帧', hero.body]
+      ['面部帧', hero.face],
+      ['肤色帧', hero.skin],
+      ['发型帧', hero.hair],
+      ['颜色偏移', hero.color],
+      ['头部基准帧', hero.head],
+      ['身体基准帧', hero.body]
     ];
     return rows.map(function (row) {
-      var title = (row[0] === '头部帧' || row[0] === '身体帧')
+      var title = (row[0] === '头部基准帧' || row[0] === '身体基准帧')
         ? '游戏动画帧号；头像/部件按解包精灵帧显示'
         : '';
       var value = (typeof row[1] === 'number' && !Number.isFinite(row[1])) ? '-' : row[1];
@@ -846,7 +846,7 @@
     }
 
     if (!colorNormal) {
-      add('配色', 'color=' + esc(hero.color) + ' 不在 1..6；head/body 仍按原值偏移，偏移后有效就不会回退。', 'warn');
+      add('颜色偏移', 'color=' + esc(hero.color) + ' 不在 1..6；head/body 仍按原值偏移，偏移后有效就不会回退。', 'warn');
     }
 
     var special = [];
@@ -888,10 +888,10 @@
         '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
         '<div class="appearance-check" id="avatarCheck">' + appearanceCheck(plain, cls) + '</div>' +
         '<div class="avatar-parts">' +
-          assetPart('body', body, '身体/背包 ' + body, 0.7) +
-          assetPart('hair', hair, '发型 ' + hair, 1.5) +
-          assetPart('face', face, '面部 ' + face, 1.5) +
-          assetPart('skin', skinFrame, '肤色 ' + skinFrame, 1.5) +
+          assetPart('body', body, '身体基准帧/背包 ' + body, 0.7) +
+          assetPart('hair', hair, '发型帧 ' + hair, 1.5) +
+          assetPart('face', face, '面部帧 ' + face, 1.5) +
+          assetPart('skin', skinFrame, '肤色帧 ' + skinFrame, 1.5) +
         '</div>' +
         weaponShowcase(hero) +
         '<div class="avatar-swatches" aria-label="配色">' + colorSwatches + '</div>' +
@@ -998,7 +998,7 @@
       '<div class="tools" style="margin-top:10px"><button id="normalizeFlawBtn">按正常招募规则恢复为缺陷</button></div>' +
       '<div class="subsection"><h3>外观</h3><div class="form-grid">' +
         ['head', 'body', 'face', 'skin', 'hair', 'color'].map(function (key) {
-          var labels = {head: '头部帧', body: '身体帧', face: '面部', skin: '肤色', hair: '发型', color: '配色'};
+          var labels = {head: '头部基准帧', body: '身体基准帧', face: '面部帧', skin: '肤色帧', hair: '发型帧', color: '颜色偏移'};
           var ranges = {
             face: [1, 2, 3],
             skin: [1, 2, 3, 4, 5, 6, 7, 8],
@@ -1011,7 +1011,7 @@
               '</select>'
             : '<input type="number" min="0" data-h="' + key + '" data-kind="int" value="' + intVal(hero[key]) + '">';
           return field(labels[key], control);
-        }).join('') + '</div></div>' +
+        }).join('') + '</div><div class="hint" style="margin-top:6px">head/body 是<strong>基准帧</strong>；最终显示帧 = <code>基准帧 + color − 1</code>。color 不是独立调色板，而是帧偏移。face/skin/hair 是直接取帧。</div></div>' +
         (appearanceMismatch(hero) ? '<div class="hint" style="color:var(--warn);margin-top:8px">当前 head/body 不属于 ' + esc(className(cls.id)) + ' 正常帧 ' + esc((cls.frames || []).join(' / ')) + '。<button id="fixHeroAppearance">按职业修正</button></div>' : '') +
       '<div class="subsection"><h3>技能候选与选择</h3>' + perkRows + '</div>' +
       '<div class="subsection"><h3>模组</h3><div class="form-grid">' +
