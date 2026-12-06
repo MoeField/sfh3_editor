@@ -10,7 +10,7 @@
 - 四个版本 profile：英文原版、Pzwboy 汉化、U77 汉化（中文武器 ID）、西部苦力怕汉化/平衡版（XBKP）。
 - 基础资源、设置、出战队伍。
 - 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
-- 外观预览：播放解包的 <code>UNIT_new_305</code> idle 待机（4～62 帧，30fps，去掉默认头避免双头），叠加当前 <code>head / hair / face</code> 精灵，并按当前 <code>body</code> 帧叠加身体/背包；<code>body / skin</code> 也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。
+- 外观预览：Canvas 播放 <code>UNIT_new_305</code> idle 待机（4～62 帧，30fps），叠加当前 <code>head / body / waist / hair / face</code> 帧；<code>body / skin</code> 等也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。
 - 职业外观修正：检测到 <code>head/body</code> 不属于当前职业 <code>frames</code> 时，提供“按职业修正 / 全部修正”；坏存档的典型症状是所有职业都写成 <code>81/81</code>。
 - 武器展示：英雄预览显示主/副武器槽，使用解包的 <code>DefineSprite_844</code> 枪械图标，并显示名称、等级、品质、强化和 type。品质 3 按游戏规则使用 <code>namePerf</code> 名称，并取 <code>枪械帧 + 3</code> 的外观。
 - 标题旁显示 <code>vDDHHMM</code> 构建版本（日+小时+分钟），用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。
@@ -70,7 +70,9 @@ python3 -m http.server --directory web 8000
 | <code>web/core.js</code> | 版本 profile、名称解析、蓝图、诊断、正常化 |
 | <code>web/avatar.js</code> | 解包精灵表索引与字段映射（head/body/hair/face/skin） |
 | <code>web/version.js</code> | 构建版本号（CI 部署时覆盖为当前日+小时+分钟） |
-| <code>web/assets/</code> | 从 SWF 导出的头/身体/头发/面部/皮肤精灵表、<code>idle_nohead.png</code> idle 待机条、<code>guns.png</code> 枪械图标 |
+| <code>web/assets/parts/</code> | UNIT_new 的头/身体/腰/臂/腿/脚/头发/面部/皮肤部件表 |
+| <code>web/assets/idle_bodyless.png</code> | 去掉默认 head/body/waist 的 idle 待机条 |
+| <code>web/assets/guns.png</code> | 枪械图标（含品质 0～3 变体） |
 | <code>web/unitnew_idle.json</code> | <code>UNIT_new_305</code> idle 4～62 帧的子 clip 矩阵清单（浏览器重写用） |
 | <code>doc/UNIT_new_305_英雄展示重写.md</code> | Menu 英雄展示/待机动画的解包记录与浏览器重写说明 |
 | <code>web/guns.js</code> | 枪械帧标签 → 图标表位置映射 |

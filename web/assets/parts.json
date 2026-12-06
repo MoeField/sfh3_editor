@@ -1,0 +1,158 @@
+{
+ "head": {
+  "file": "assets/parts/head.png",
+  "chid": 1923,
+  "cw": 52,
+  "ch": 44,
+  "cols": 16,
+  "rows": 18,
+  "count": 276,
+  "registration": [
+   26.4,
+   34.45
+  ]
+ },
+ "body": {
+  "file": "assets/parts/body.png",
+  "chid": 1545,
+  "cw": 121,
+  "ch": 134,
+  "cols": 16,
+  "rows": 21,
+  "count": 333,
+  "registration": [
+   85.95,
+   77.75
+  ]
+ },
+ "waist": {
+  "file": "assets/parts/waist.png",
+  "chid": 1714,
+  "cw": 36,
+  "ch": 40,
+  "cols": 16,
+  "rows": 18,
+  "count": 284,
+  "registration": [
+   16.3,
+   15.25
+  ]
+ },
+ "arm": {
+  "file": "assets/parts/arm.png",
+  "chid": 357,
+  "cw": 29,
+  "ch": 35,
+  "cols": 16,
+  "rows": 18,
+  "count": 280,
+  "registration": [
+   15.5,
+   40.35
+  ]
+ },
+ "forearm": {
+  "file": "assets/parts/forearm.png",
+  "chid": 479,
+  "cw": 18,
+  "ch": 25,
+  "cols": 16,
+  "rows": 18,
+  "count": 279,
+  "registration": [
+   9.3,
+   5.3
+  ]
+ },
+ "hand": {
+  "file": "assets/parts/hand.png",
+  "chid": 588,
+  "cw": 18,
+  "ch": 15,
+  "cols": 16,
+  "rows": 18,
+  "count": 282,
+  "registration": [
+   6.25,
+   6.65
+  ]
+ },
+ "leg": {
+  "file": "assets/parts/leg.png",
+  "chid": 1361,
+  "cw": 95,
+  "ch": 128,
+  "cols": 16,
+  "rows": 18,
+  "count": 286,
+  "registration": [
+   66.15,
+   42.55
+  ]
+ },
+ "shin": {
+  "file": "assets/parts/shin.png",
+  "chid": 1080,
+  "cw": 20,
+  "ch": 27,
+  "cols": 16,
+  "rows": 19,
+  "count": 291,
+  "registration": [
+   11.75,
+   5.3
+  ]
+ },
+ "foot": {
+  "file": "assets/parts/foot.png",
+  "chid": 1189,
+  "cw": 34,
+  "ch": 28,
+  "cols": 16,
+  "rows": 18,
+  "count": 285,
+  "registration": [
+   16.65,
+   20.5
+  ]
+ },
+ "hair": {
+  "file": "assets/parts/hair.png",
+  "chid": 1755,
+  "cw": 48,
+  "ch": 24,
+  "cols": 12,
+  "rows": 1,
+  "count": 12,
+  "registration": [
+   7.9,
+   -6.75
+  ]
+ },
+ "face": {
+  "file": "assets/parts/face.png",
+  "chid": 1742,
+  "cw": 26,
+  "ch": 24,
+  "cols": 3,
+  "rows": 1,
+  "count": 3,
+  "registration": [
+   0.2,
+   -0.2
+  ]
+ },
+ "skin": {
+  "file": "assets/parts/skin.png",
+  "chid": 1371,
+  "cw": 24,
+  "ch": 32,
+  "cols": 8,
+  "rows": 1,
+  "count": 8,
+  "registration": [
+   0,
+   0
+  ]
+ }
+}

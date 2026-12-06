@@ -56,11 +56,9 @@ web/unitnew_idle.json 是从 SWF 解出的这 59 帧的：
 
 当前网页版用浏览器原生 CSS 播放：
 
-- web/assets/idle_nohead.png：59 帧横向 idle 条，每帧 90×120
-- 在导出时按默认头的 alpha 抠掉底图里的头，避免和当前 head 叠加成双头
-- background-position 用 steps(59) 播放
-- 当前 head / hair / face 用真实精灵表叠在对应位置
-- body 用当前 body + color - 1 的精灵叠加背包/身体
+- web/assets/idle_bodyless.png：59 帧横向 idle 条，每帧 90×120，导出时抠掉默认 head/body/waist
+- Canvas 用 requestAnimationFrame 以 30fps 播放
+- 当前 head / body / waist / hair / face 用真实精灵表按每帧 matrix 叠在对应位置
 - 按 2.2 × class.size 在卡片内缩放（游戏 Menu 是 3.15 × size）
 
 ## 4. 后续逐 clip Canvas 版本

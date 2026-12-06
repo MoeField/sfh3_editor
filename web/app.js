@@ -739,22 +739,10 @@
   }
 
   function assetPortrait(plain, size) {
-    var head = Avatar.headFrame(plain.head, plain.color);
-    var body = Avatar.bodyFrame(plain.body, plain.color);
-    var hair = Avatar.hairFrame(plain.hair);
-    var face = Avatar.faceFrame(plain.face);
-    // UNIT_new_305 idle 的 90x120 裁剪；Menu 的显示比例是 3.15 x size，
-    // 这里用 2.2 作为卡片内的可读比例，保持同样的职业相对大小。
     var scale = 2.2 * (Number.isFinite(Number(size)) && Number(size) > 0 ? Number(size) : 1);
     var w = 90 * scale;
     var h = 120 * scale;
-    return '<div class="asset-portrait" style="width:' + w + 'px;height:' + h + 'px" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
-      '<div class="asset-fullbody" style="width:' + w + 'px;height:' + h + 'px;--idle-scale:' + scale + ';background-size:' + (5310 * scale) + 'px ' + (120 * scale) + 'px"></div>' +
-      '<div class="asset-layer" style="z-index:2;left:' + (-46 * scale) + 'px;top:' + (-14 * scale) + 'px;' + Avatar.style('body', body, scale) + '"></div>' +
-      '<div class="asset-layer" style="z-index:3;left:' + (16 * scale) + 'px;top:' + (5 * scale) + 'px;' + Avatar.style('head', head, scale) + '"></div>' +
-      '<div class="asset-layer" style="z-index:4;left:' + (34 * scale) + 'px;top:' + (21 * scale) + 'px;' + Avatar.style('face', face, scale) + '"></div>' +
-      '<div class="asset-layer" style="z-index:5;left:' + (18 * scale) + 'px;top:' + (19 * scale) + 'px;' + Avatar.style('hair', hair, scale) + '"></div>' +
-    '</div>';
+    return '<canvas class="asset-canvas" id="heroCanvas" width="' + Math.round(w) + '" height="' + Math.round(h) + '" style="width:' + w + 'px;height:' + h + 'px"></canvas>';
   }
 
   function weaponIcon(weapon) {
@@ -799,6 +787,14 @@
         '<div class="weapon-copy"><strong>' + esc(slot[1] + ' · ' + name) + '</strong><small>' +
         esc(meta) + (def && def.type != null ? ' · type ' + esc(def.type) : '') + '</small></div></div>';
     }).join('') + '</div>';
+  }
+
+  function mountHeroCanvas(hero) {
+    var canvas = document.getElementById('heroCanvas');
+    if (!canvas || !window.SFH3HeroRenderer) return;
+    var plain = avatarHero(hero);
+    var cls = Core.classById(state.profile, plain.cls) || Core.classById(state.profile, 'eng');
+    window.SFH3HeroRenderer.mount(canvas, plain, cls.size);
   }
 
   function assetPart(sheet, frame, label, scale) {
@@ -906,6 +902,7 @@
     var plain = readPreviewHero(hero);
     var cls = Core.classById(state.profile, plain.cls) || Core.classById(state.profile, 'eng');
     stage.innerHTML = assetPortrait(plain, cls.size);
+    mountHeroCanvas(hero);
     var meta = document.getElementById('avatarMeta');
     if (meta) meta.innerHTML = avatarMeta(plain);
     var check = document.getElementById('avatarCheck');
@@ -1023,6 +1020,7 @@
           '带 armorname 的装备词条（正常生成）', '其他词条'), hero.armorMod) + '</select>') +
       '</div></div></div><div class="weapon-grid" id="heroWeapons" style="margin-top:12px"></div></div></div>';
 
+    mountHeroCanvas(hero);
     els.content.querySelectorAll('[data-hero-index]').forEach(function (button) {
       button.addEventListener('click', function () { state.heroIndex = Number(button.dataset.heroIndex); render(); });
     });
