@@ -1,18 +1,26 @@
-/* Browser-native UNIT_new idle renderer (head/body/waist overlay on extracted idle strip). */
+/* Browser-native UNIT_new idle renderer: per-frame part matrices + cropped sprite cells. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.SFH3HeroRenderer = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  var cache = null;
-  var loadPromise = null;
-  var active = null;
+  var cache = null, loadPromise = null, active = null;
+  var ROLES = {
+    head: 'head', body: 'body', waist: 'waist',
+    frontArm: 'arm', backArm: 'arm',
+    frontForearm: 'forearm', backForearm: 'forearm',
+    frontHand: 'hand', backHand: 'hand',
+    frontLeg: 'leg', backLeg: 'leg',
+    frontShin: 'shin', backShin: 'shin',
+    frontFoot: 'foot', backFoot: 'foot'
+  };
+  var ORDER = ['body','waist','backShin','backLeg','backFoot','backArm','backForearm','backHand','head','frontShin','frontLeg','frontFoot','frontArm','frontForearm','frontHand'];
 
   function loadImage(src) {
-    return new Promise(function (resolve, reject) {
+    return new Promise(function (res, rej) {
       var img = new Image();
-      img.onload = function () { resolve(img); };
-      img.onerror = reject;
+      img.onload = function () { res(img); };
+      img.onerror = rej;
       img.src = src;
     });
   }
@@ -22,17 +30,15 @@
     if (loadPromise) return loadPromise;
     loadPromise = Promise.all([
       fetch('assets/parts.json').then(function (r) { return r.json(); }),
-      fetch('unitnew_idle.json').then(function (r) { return r.json(); }),
-      loadImage('assets/idle_bodyless.png')
+      fetch('unitnew_idle.json').then(function (r) { return r.json(); })
     ]).then(function (values) {
-      var parts = values[0], manifest = values[1], idle = values[2];
-      var roles = Object.keys(parts);
-      return Promise.all(roles.map(function (role) {
+      var parts = values[0], manifest = values[1];
+      return Promise.all(Object.keys(parts).map(function (role) {
         return loadImage(parts[role].file).then(function (img) { return [role, img]; });
       })).then(function (loaded) {
         var images = {};
         loaded.forEach(function (pair) { images[pair[0]] = pair[1]; });
-        cache = {parts: parts, manifest: manifest, idle: idle, images: images};
+        cache = {parts: parts, manifest: manifest, images: images};
         return cache;
       });
     });
@@ -44,87 +50,67 @@
     return Number.isFinite(n) ? Math.trunc(n) : fallback;
   }
 
-  function frameOf(role, value, parts) {
-    var m = parts[role];
-    var n = num(value, 1);
-    return Math.max(1, Math.min(m.count, n));
+  function frameOf(data, role, value) {
+    var m = data.parts[role];
+    return Math.max(1, Math.min(m.count, num(value, 1)));
   }
 
-  function drawPart(ctx, data, role, frame, matrix, scale, extraX, extraY) {
-    var m = data.parts[role];
-    var img = data.images[role];
-    if (!m || !img) return;
-    var f = frameOf(role, frame, data.parts);
+  function drawPart(ctx, data, role, frameValue, matrix, scale) {
+    var m = data.parts[role], img = data.images[role];
+    var f = frameOf(data, role, frameValue);
     var idx = f - 1;
-    var col = idx % m.cols;
-    var row = Math.floor(idx / m.cols);
+    var col = idx % m.cols, row = Math.floor(idx / m.cols);
+    var bbox = m.bboxes && m.bboxes[idx];
+    if (!bbox || !bbox[2] || !bbox[3]) return;
     var a = matrix[0], b = matrix[1], c = matrix[2], d = matrix[3];
     var tx = matrix[4], ty = matrix[5];
-    var rx = m.registration[0], ry = m.registration[1];
-    var ox = 146.25 - 105, oy = 176.25 - 75;
+    // Runtime Position is content top-left; no registration offset.
     ctx.save();
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.transform(a, b, c, d, ox + tx - rx + (extraX || 0), oy + ty - ry + (extraY || 0));
-    ctx.drawImage(img, col * m.cw, row * m.ch, m.cw, m.ch, 0, 0, m.cw, m.ch);
+    ctx.transform(a, b, c, d, (146.25 - 105) + tx, (176.25 - 75) + ty);
+    ctx.drawImage(img, col * m.cw + bbox[0], row * m.ch + bbox[1], bbox[2], bbox[3], 0, 0, bbox[2], bbox[3]);
     ctx.restore();
   }
 
-  function frameParts(manifest, header) {
-    var out = {};
-    (header || []).forEach(function (p) {
-      if (p.name === 'head' || p.name === 'body' || p.name === 'waist') out[p.name] = p;
-    });
-    return out;
+  function drawFace(ctx, data, hero, scale, headMatrix) {
+    // face/hair are children of head; use their authored relative offsets.
+    var face = frameOf(data, 'face', hero.face);
+    var hair = frameOf(data, 'hair', hero.hair);
+    function layer(role, f, ox, oy) {
+      var m = data.parts[role], img = data.images[role];
+      var idx = f - 1, col = idx % m.cols, row = Math.floor(idx / m.cols);
+      var bbox = m.bboxes[idx]; if (!bbox || !bbox[2]) return;
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.transform(1, 0, 0, 1,
+        (146.25 - 105) + headMatrix[4] + ox,
+        (176.25 - 75) + headMatrix[5] + oy);
+      ctx.drawImage(img, col * m.cw + bbox[0], row * m.ch + bbox[1], bbox[2], bbox[3], 0, 0, bbox[2], bbox[3]);
+      ctx.restore();
+    }
+    layer('face', face, 16, 2);
+    layer('hair', hair, 0, 0);
   }
 
   function draw(data, canvas, hero, size, frameIndex) {
-    var parts = data.parts, manifest = data.manifest;
     var scale = 2.2 * (Number.isFinite(Number(size)) && Number(size) > 0 ? Number(size) : 1);
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    if (canvas.width !== Math.round(90 * scale) || canvas.height !== Math.round(120 * scale)) {
-      canvas.width = Math.round(90 * scale);
-      canvas.height = Math.round(120 * scale);
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    var f = manifest.frames[frameIndex % manifest.frames.length];
-    // base idle strip (head/body/waist still baked; corrected layers cover them)
-    var idle = data.idle;
-    ctx.save();
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    var sx = (frameIndex % manifest.frames.length) * 90;
-    ctx.drawImage(idle, sx, 0, 90, 120, 0, 0, 90, 120);
-    ctx.restore();
-    var head = frameParts(manifest, f.parts);
-    var color = num(hero.color, 1);
-    var bodyFrame = num(hero.body, 1) + color - 1;
+    var ctx = canvas.getContext('2d'); if (!ctx) return;
+    var W = Math.round(90 * scale), H = Math.round(120 * scale);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    var f = data.manifest.frames[frameIndex % data.manifest.frames.length];
+    var color = num(hero.color, 1), bodyFrame = num(hero.body, 1) + color - 1;
     var headFrame = num(hero.head, 1) + color - 1;
-    if (head.body) drawPart(ctx, data, 'body', bodyFrame, head.body.matrix, scale);
-    if (head.waist) drawPart(ctx, data, 'waist', bodyFrame, head.waist.matrix, scale);
-    if (head.head) {
-      drawPart(ctx, data, 'head', headFrame, head.head.matrix, scale);
-      // face/hair relative to head image; use the same head matrix translation
-      var m = head.head.matrix;
-      var rx = data.parts.head.registration[0], ry = data.parts.head.registration[1];
-      var ox = 146.25 - 105, oy = 176.25 - 75;
-      var left = ox + m[4] - rx, top = oy + m[5] - ry;
-      drawFace(ctx, data, hero, scale, left, top);
+    var parts = {};
+    f.parts.forEach(function (p) { parts[p.name] = p; });
+    var headMatrix = parts.head && parts.head.matrix;
+    for (var i = 0; i < ORDER.length; i++) {
+      var name = ORDER[i], p = parts[name], role = ROLES[name];
+      if (!p || !role) continue;
+      var frame = role === 'head' ? headFrame : bodyFrame;
+      drawPart(ctx, data, role, frame, p.matrix, scale);
+      if (name === 'head' && headMatrix) drawFace(ctx, data, hero, scale, headMatrix);
     }
-  }
-
-  function drawFace(ctx, data, hero, scale, headLeft, headTop) {
-    var face = frameOf('face', hero.face, data.parts);
-    var hair = frameOf('hair', hero.hair, data.parts);
-    function layer(role, frame, x, y) {
-      var m = data.parts[role]; var img = data.images[role]; if (!m || !img) return;
-      var idx = frame - 1; var col = idx % m.cols; var row = Math.floor(idx / m.cols);
-      ctx.save(); ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.transform(1, 0, 0, 1, headLeft + x, headTop + y);
-      ctx.drawImage(img, col * m.cw, row * m.ch, m.cw, m.ch, 0, 0, m.cw, m.ch); ctx.restore();
-    }
-    layer('face', face, 18, 16);
-    layer('hair', hair, 2, 14);
   }
 
   function mount(canvas, hero, size) {
@@ -137,11 +123,11 @@
       function loop(now) {
         if (!active || active.canvas !== canvas) return;
         var idx = Math.floor((now - start) / (1000 / 30)) % data.manifest.frames.length;
-        try { draw(data, canvas, active.hero, active.size, idx); } catch (e) { /* keep page alive */ }
+        try { draw(data, canvas, active.hero, active.size, idx); } catch (e) { }
         active.raf = requestAnimationFrame(loop);
       }
       active.raf = requestAnimationFrame(loop);
-    }).catch(function () { /* assets unavailable: leave canvas blank */ });
+    }).catch(function () {});
   }
 
   return {mount: mount, load: load, draw: draw};
