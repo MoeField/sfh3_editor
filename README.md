@@ -12,7 +12,7 @@
 - 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
 - 外观预览：用解包的 <code>UNIT_new_305</code> idle 全身底图（去掉默认头，避免双头）+ 当前 <code>head / hair / face</code> 精灵显示全身，并按当前 <code>body</code> 帧叠加身体/背包；<code>body / skin</code> 也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。
 - 职业外观修正：检测到 <code>head/body</code> 不属于当前职业 <code>frames</code> 时，提供“按职业修正 / 全部修正”；坏存档的典型症状是所有职业都写成 <code>81/81</code>。
-- 武器展示：英雄预览显示主/副武器槽，使用解包的 <code>DefineSprite_844</code> 枪械图标，并显示名称、等级、品质、强化和 type。
+- 武器展示：英雄预览显示主/副武器槽，使用解包的 <code>DefineSprite_844</code> 枪械图标，并显示名称、等级、品质、强化和 type。品质 3 按游戏规则使用 <code>namePerf</code> 名称，并取 <code>枪械帧 + 3</code> 的外观。
 - 标题旁显示 <code>vDDHHMM</code> 构建版本（日+小时+分钟），用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。
 - 背包：0～10 武器分类、11 武器模组、12 装备/其他词条。
 - 商店 <code>storeItems</code> 与商品类型袋 <code>storeOrder</code>。

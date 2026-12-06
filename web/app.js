@@ -131,12 +131,18 @@
   function profileInfo() { return Core.profile(state.profile); }
 
   function weaponName(weapon) {
-    return Core.weaponName(state.profile, weapon);
+    if (!weapon) return '';
+    var def = Core.weaponById(weapon.id);
+    var base = def ? Core.weaponName(state.profile, def) : (weapon.name || weapon.id || '');
+    if (intVal(weapon.rarity) === 3 && def && def.namePerf) return def.namePerf;
+    return base;
   }
 
   function weaponLabel(weapon) {
     if (!weapon) return '';
-    return weaponName(weapon) + ' [' + Core.saveWeaponId(state.profile, weapon) + ']';
+    var def = Core.weaponById(weapon.id);
+    var saveId = def ? Core.saveWeaponId(state.profile, def) : (weapon.id || '');
+    return weaponName(weapon) + ' [' + saveId + ']';
   }
 
   function perkName(id) {
@@ -763,10 +769,12 @@
     }
     if (!key) return '';
     var idx = labels[key];
+    var rarity = intVal(weapon.rarity);
+    if (rarity >= 0 && rarity <= 3) idx += rarity;
     var cols = window.SFH3_GUNS.cols || 7;
     var cw = window.SFH3_GUNS.cw || 152;
     var ch = window.SFH3_GUNS.ch || 107;
-    var rows = Math.ceil(Object.keys(labels).length / cols);
+    var rows = window.SFH3_GUNS.rows || Math.ceil(Object.keys(labels).length / cols);
     var scale = 0.5;
     var col = idx % cols;
     var row = Math.floor(idx / cols);

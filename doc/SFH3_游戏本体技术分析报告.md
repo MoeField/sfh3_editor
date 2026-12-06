@@ -815,7 +815,7 @@ case "workshopItem":
 - **外观素材预览**：英雄页用 FFDec 导出的 <code>UNIT_new_305</code> idle 全身底图（去掉默认头，避免双头），叠加当前 <code>head / hair / face</code> 精灵，并按当前 <code>body</code> 帧叠加身体/背包；<code>body / skin</code> 等也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。素材不是手绘 SVG；全身底图来自 Menu 的 <code>UNIT_new_305</code>，不是 UnitMC 战斗姿态。
 - **构建版本**：标题旁显示 <code>vDDHHMM</code>（日+小时+分钟），由 Pages 工作流在部署时写入 <code>web/version.js</code>，用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。
 - **职业外观修正**：编辑器检测 <code>head/body</code> 是否属于当前职业 <code>frames</code>；不属于时提供“按职业修正 / 全部修正”。典型坏档是所有职业都写 <code>81/81</code>，游戏里会显示成别的职业头/背包。
-- **武器展示**：英雄预览显示主/副武器槽，使用 <code>DefineSprite_844</code> 的枪械帧图标，并显示名称、等级、品质、强化和 type。枪械帧按 <code>primary/secondary</code> 的 <code>GunInfo</code> 查；实际持枪仍由 <code>Menu.setSkin</code> 的 <code>gun/gun2</code> 子 clip 控制。
+- **武器展示**：英雄预览显示主/副武器槽，使用 <code>DefineSprite_844</code> 的枪械帧图标，并显示名称、等级、品质、强化和 type。品质 3 按 <code>GunInfo.setStats()</code> 使用 <code>namePerf</code> 名称，并在枪械帧上 <code>+3</code>（<code>setSkin</code> 对 <code>rarity &lt;= 3</code> 叠加 rarity 帧）。枪械帧按 <code>primary/secondary</code> 的 <code>GunInfo</code> 查；实际持枪仍由 <code>Menu.setSkin</code> 的 <code>gun/gun2</code> 子 clip 控制。
 - **关卡**：60 个 0～3 下拉；显示长度、挑战标记、任务模式/地图/队伍；支持扩展、追加、删除末关、全部设为普通/困难/疯狂；不再把 2/3 降成 1。
 - **蓝图**：按 55 项 <code>itemAr</code> 提供名称选择器；诊断检查下标范围和 <code>bpBuilt</code> 的 11 个 type 覆盖；提供“补齐 bpBuilt 每类一件”（使用 11 个内置 bp 武器）。
 - **成就**：21 个复选框，按 achOrder 下标增删；保留未知下标并诊断；<code>achOb</code> JSON 编辑。
