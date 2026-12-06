@@ -703,14 +703,15 @@
     }).join('');
   }
 
-  function assetPortrait(plain) {
+  function assetPortrait(plain, size) {
     var head = Avatar.headFrame(plain.head, plain.color);
     var hair = Avatar.hairFrame(plain.hair);
     var face = Avatar.faceFrame(plain.face);
-    return '<div class="asset-portrait" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
-      '<div class="asset-layer" style="z-index:1;left:16px;top:16px;' + Avatar.style('head', head, 4) + '"></div>' +
-      '<div class="asset-layer" style="z-index:2;left:88px;top:80px;' + Avatar.style('face', face, 4) + '"></div>' +
-      '<div class="asset-layer" style="z-index:3;left:24px;top:72px;' + Avatar.style('hair', hair, 4) + '"></div>' +
+    var scale = 3.15 * (Number.isFinite(Number(size)) && Number(size) > 0 ? Number(size) : 1);
+    return '<div class="asset-portrait" style="width:' + (60 * scale) + 'px;height:' + (52 * scale) + 'px" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
+      '<div class="asset-layer" style="z-index:1;left:' + (4 * scale) + 'px;top:' + (4 * scale) + 'px;' + Avatar.style('head', head, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:2;left:' + (22 * scale) + 'px;top:' + (20 * scale) + 'px;' + Avatar.style('face', face, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:3;left:' + (6 * scale) + 'px;top:' + (18 * scale) + 'px;' + Avatar.style('hair', hair, scale) + '"></div>' +
     '</div>';
   }
 
@@ -719,10 +720,65 @@
       '" title="' + esc(sheet + ' 帧 ' + frame) + '"></div><span>' + esc(label) + '</span></div>';
   }
 
-  function avatarCard(hero) {
+  function appearanceCheck(hero, cls) {
+    var normal = (cls.frames || []).map(function (v) { return Number(v); });
+    var headRaw = Avatar.rawHead(hero.head, hero.color);
+    var bodyRaw = Avatar.rawBody(hero.body, hero.color);
+    var headInfo = Avatar.frameInfo('head', headRaw);
+    var bodyInfo = Avatar.frameInfo('body', bodyRaw);
+    var faceInfo = Avatar.frameInfo('face', hero.face);
+    var skinInfo = Avatar.frameInfo('skin', hero.skin);
+    var hairInfo = Avatar.frameInfo('hair', hero.hair);
+    var headInClass = normal.indexOf(Number(hero.head)) !== -1;
+    var bodyInClass = normal.indexOf(Number(hero.body)) !== -1;
+    var colorNormal = Number(hero.color) >= 1 && Number(hero.color) <= 6;
+    var lines = [];
+
+    function add(label, text, tone) {
+      lines.push('<div class="check-line ' + (tone || '') + '"><b>' + esc(label) + '</b> ' + text + '</div>');
+    }
+
+    var normalText = normal.length ? normal.join(' / ') : '无';
+    var size = Number.isFinite(Number(cls.size)) ? Number(cls.size) : 1;
+    add('缩放', 'Menu 全身预览 3.15 × ' + esc(size) + ' = ' + esc((3.15 * size).toFixed(3)) + '×。', 'ok');
+    var headExpr = esc(hero.head) + ' + ' + esc(hero.color) + ' − 1 = ' + (Number.isFinite(headRaw) ? esc(headRaw) : 'NaN');
+    if (!headInfo.valid) {
+      add('头部', headExpr + '，超出 head 精灵 1..' + headInfo.count + '；游戏没有显式默认回退，取决于 Flash <code>gotoAndStop</code> 的越界行为。', 'warn');
+    } else if (!headInClass) {
+      add('头部', headExpr + '，有效但不在 ' + esc(className(cls.id)) + ' 正常帧 ' + esc(normalText) + ' 内；游戏仍按该帧渲染，不会自动回退。', 'warn');
+    } else {
+      add('头部', headExpr + '，符合 ' + esc(className(cls.id)) + ' 正常帧 ' + esc(normalText) + '。', 'ok');
+    }
+
+    var bodyExpr = esc(hero.body) + ' + ' + esc(hero.color) + ' − 1 = ' + (Number.isFinite(bodyRaw) ? esc(bodyRaw) : 'NaN');
+    if (!bodyInfo.valid) {
+      add('身体', bodyExpr + '，超出 body 精灵 1..' + bodyInfo.count + '；没有显式回退。', 'warn');
+    } else if (!bodyInClass) {
+      add('身体', bodyExpr + '，有效但不在本职业正常帧 ' + esc(normalText) + ' 内；仍会渲染该帧。', 'warn');
+    } else {
+      add('身体', bodyExpr + '，符合本职业正常帧 ' + esc(normalText) + '。', 'ok');
+    }
+
+    if (!colorNormal) {
+      add('配色', 'color=' + esc(hero.color) + ' 不在 1..6；head/body 仍按原值偏移，偏移后有效就不会回退。', 'warn');
+    }
+
+    var special = [];
+    if (!faceInfo.valid) special.push('face=' + esc(hero.face) + '（1..' + faceInfo.count + '）');
+    if (!skinInfo.valid) special.push('skin=' + esc(hero.skin) + '（1..' + skinInfo.count + '）');
+    if (!hairInfo.valid) special.push('hair=' + esc(hero.hair) + '（1..' + hairInfo.count + '，starter1 的 13 也属于越界）');
+    if (special.length) {
+      add('部件', special.join('、') + ' 越界；这些是直接 <code>gotoAndStop</code>，没有代码级回退。', 'warn');
+    } else {
+      add('部件', 'face / skin / hair 均在精灵帧范围内。', 'ok');
+    }
+    return lines.join('');
+  }
+
+  function avatarCard(hero, cls) {
     var plain = avatarHero(hero);
-    var color = Number.isFinite(plain.color) ? Math.max(1, Math.min(6, plain.color)) : 1;
-    var skin = Number.isFinite(plain.skin) ? Math.max(1, Math.min(8, plain.skin)) : 1;
+    var color = Number(plain.color);
+    var skin = Number(plain.skin);
     var head = Avatar.headFrame(plain.head, plain.color);
     var body = Avatar.bodyFrame(plain.body, plain.color);
     var hair = Avatar.hairFrame(plain.hair);
@@ -739,11 +795,12 @@
         '" title="肤色 ' + (index + 1) + '" aria-label="肤色 ' + (index + 1) + '"></button>';
     }).join('');
     return '<div class="card avatar-card">' +
-      '<div class="avatar-stage" id="avatarStage">' + assetPortrait(plain) + '</div>' +
+      '<div class="avatar-stage" id="avatarStage">' + assetPortrait(plain, cls.size) + '</div>' +
       '<div class="avatar-side">' +
         '<div class="card-head"><div class="card-title">外观素材预览</div><span class="badge">游戏素材</span></div>' +
-        '<div class="hint">头像由解包的 head / hair / face 精灵叠加；body / skin 以部件缩略图展示。数值是游戏帧号。</div>' +
+        '<div class="hint">头像按 <code>3.15 × 职业 size</code> 缩放（Menu 的显示逻辑）；body / skin 以部件缩略图展示。head/body 用 <code>值 + color − 1</code> 取帧。</div>' +
         '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
+        '<div class="appearance-check" id="avatarCheck">' + appearanceCheck(plain, cls) + '</div>' +
         '<div class="avatar-parts">' +
           assetPart('body', body, '身体/背包 ' + body, 0.7) +
           assetPart('hair', hair, '发型 ' + hair, 1.5) +
@@ -760,9 +817,12 @@
     var stage = document.getElementById('avatarStage');
     if (!stage) return;
     var plain = readPreviewHero(hero);
-    stage.innerHTML = assetPortrait(plain);
+    var cls = Core.classById(state.profile, plain.cls) || Core.classById(state.profile, 'eng');
+    stage.innerHTML = assetPortrait(plain, cls.size);
     var meta = document.getElementById('avatarMeta');
     if (meta) meta.innerHTML = avatarMeta(plain);
+    var check = document.getElementById('avatarCheck');
+    if (check) check.innerHTML = appearanceCheck(plain, cls);
   }
 
   function renderHeroes() {
@@ -820,7 +880,7 @@
         '<button id="addHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>新增</button>' +
         '<button id="duplicateHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>复制</button>' +
         '<button id="deleteHeroBtn" class="danger" ' + (heroes().length <= 1 ? 'disabled' : '') + '>删除</button></div></div>' +
-      '<div style="min-width:0">' + avatarCard(hero) + '<div class="card"><div class="card-title">基础资料</div><div class="form-grid">' +
+      '<div style="min-width:0">' + avatarCard(hero, cls) + '<div class="card"><div class="card-title">基础资料</div><div class="form-grid">' +
         field('名称', '<input data-h="name" value="' + esc(hero.name) + '">') +
         field('职业', '<select data-h="cls">' + optionTags(DATA.classes.map(function (item) { return item.id; }), hero.cls, function (id) {
           var item = Core.classById(state.profile, id); return (item ? className(id) : id) + ' [' + id + ']';

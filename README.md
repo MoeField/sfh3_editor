@@ -10,7 +10,7 @@
 - 四个版本 profile：英文原版、Pzwboy 汉化、U77 汉化（中文武器 ID）、西部苦力怕汉化/平衡版（XBKP）。
 - 基础资源、设置、出战队伍。
 - 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
-- 外观预览：用解包的 <code>head / hair / face</code> 精灵拼接头像，显示 <code>body / skin</code> 等部件缩略图，支持配色/肤色色板点选。
+- 外观预览：用解包的 <code>head / hair / face</code> 精灵拼接头像，显示 <code>body / skin</code> 等部件缩略图；按职业 <code>3.15 × size</code> 缩放，并显示正常帧/特殊帧/越界检查。
 - 背包：0～10 武器分类、11 武器模组、12 装备/其他词条。
 - 商店 <code>storeItems</code> 与商品类型袋 <code>storeOrder</code>。
 - 关卡 0～3 难度进度、职业蓝图、55 项武器蓝图、21 个成就、<code>achOb</code> 计数。

@@ -37,18 +37,31 @@
     return Math.max(1, Math.min(count, n));
   }
 
+  function rawHead(head, color) {
+    return Number(head) + Number(color) - 1;
+  }
+
+  function rawBody(body, color) {
+    return Number(body) + Number(color) - 1;
+  }
+
   function headFrame(head, color) {
-    var h = Number.isFinite(Number(head)) ? Math.trunc(Number(head)) : 1;
-    var c = Number.isFinite(Number(color)) ? Math.trunc(Number(color)) : 1;
-    c = Math.max(1, Math.min(6, c));
-    return clampFrame(h + c - 1, SHEETS.head.count);
+    return clampFrame(rawHead(head, color), SHEETS.head.count);
   }
 
   function bodyFrame(body, color) {
-    var b = Number.isFinite(Number(body)) ? Math.trunc(Number(body)) : 1;
-    var c = Number.isFinite(Number(color)) ? Math.trunc(Number(color)) : 1;
-    c = Math.max(1, Math.min(6, c));
-    return clampFrame(b + c - 1, SHEETS.body.count);
+    return clampFrame(rawBody(body, color), SHEETS.body.count);
+  }
+
+  function frameInfo(sheetName, requested) {
+    var s = SHEETS[sheetName];
+    var n = Number(requested);
+    return {
+      requested: n,
+      display: clampFrame(n, s.count),
+      valid: Number.isInteger(n) && n >= 1 && n <= s.count,
+      count: s.count
+    };
   }
 
   function hairFrame(hair) {
@@ -89,6 +102,9 @@
     style: style,
     headFrame: headFrame,
     bodyFrame: bodyFrame,
+    rawHead: rawHead,
+    rawBody: rawBody,
+    frameInfo: frameInfo,
     hairFrame: hairFrame,
     faceFrame: faceFrame,
     skinFrame: skinFrame,

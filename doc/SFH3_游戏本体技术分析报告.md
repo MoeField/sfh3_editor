@@ -617,6 +617,47 @@ trait -> flaw -> weaponMod -> armorMod -> 三组已选 perk -> extra.skills
 
 证据：<code>UnitInfo.as:92-134</code>、<code>UnitInfo.as:171-261</code>。
 
+#### 5.4.1 外观字段的运行时处理与职业兼容性
+
+外观不是由职业分支单独处理的；<code>Stats_Classes.setSkin()</code> 只调用同一个 <code>setPart()</code>，职业只决定正常招募时的 <code>frames</code> 和显示缩放 <code>size</code>。核心代码是：
+
+~~~text
+setPart(mc, unitInfo, "head" | "body")
+  mc.gotoAndStop(unitInfo[type] + unitInfo.color - 1)
+
+setPart(mc, unitInfo, "face" | "skin" | "hair")
+  mc.gotoAndStop(unitInfo[type])
+~~~
+
+<code>setPart()</code> 随后还会设置子 clip：<code>mc.skin</code>、<code>mc.face</code>、<code>mc.face.skin</code>。它**不检查 <code>unitInfo.cls</code>、不夹取范围、不写默认值**。因此 <code>head/body</code> 是共享精灵表里的**绝对帧号**，不是“本职业第几号头”；<code>color</code> 也不是独立调色板，而是帧偏移量。
+
+各职业正常招募帧（英文/U77/Pzwboy 相同；XBKP 只有 akq 不同）：
+
+| 职业 | <code>frames</code> | color 1～6 的 head/body 帧 | <code>size</code> |
+| --- | --- | --- | --- |
+| eng | 81, 91 | 81～86 / 91～96 | 1.00 |
+| eli | 21, 31 | 21～26 / 31～36 | 0.95 |
+| jug | 121, 131 | 121～126 / 131～136 | 1.10 |
+| mer | 141, 151 | 141～146 / 151～156 | 1.05 |
+| sni | 101, 111 | 101～106 / 111～116 | 1.00 |
+| nin | 61, 71 | 61～66 / 71～76 | 0.95 |
+| med | 1, 11 | 1～6 / 11～16 | 0.95 |
+| gun | 41, 51 | 41～46 / 51～56 | 0.95 |
+| akq（英/U77/Pz） | 41, 51 | 41～46 / 51～56 | 0.90 |
+| akq（XBKP） | 150, 200 | 150～155 / 200～205 | 0.75 |
+
+<code>Menu.as</code> 的全身预览用 <code>char.scaleX = char.scaleY = 3.15 * unitClass.size</code>；<code>Unit.as</code> 的战斗单位用 <code>oscale = class.size (+ extra.scale)</code>。所以兵种差异不仅是头/身体帧，还有整体缩放。
+
+**兼容性结论：**
+
+1. **职业不是渲染过滤器。** 例如 eng 英雄写 <code>head=21,color=2</code>，实际帧是 22；只要 22 在 head 精灵的 1～276 内，游戏就渲染精英头，不会因为“不是 eng 的 frames”而回退。跨职业值只会看起来不搭，不是无效值。
+2. **正常帧只是“正常招募会生成的值”。** 特殊英雄会故意写职业 frames 之外的值：justin 的 head/body=242，mike=241，<code>$eng</code>～<code>$akq</code> 分别用 161、171、181、191、201、211、221、231、251；starter1 还写了 <code>hair=13</code>。这些是特殊外观，不是损坏。
+3. **color 参与加法。** <code>head=81,color=7</code> 的实际帧是 87，仍然有效，只是超出正常 1～6；游戏会显示 87，不会回退到 color 6 或默认头。<code>head=0,color=2</code> 的实际帧是 1，也会正常显示；<code>head=276,color=2</code> 的实际帧是 277，才越界。
+4. **有效帧不回落。** 只要 <code>head+color-1</code> 是 1～276 的整数、<code>body+color-1</code> 是 1～333 的整数、<code>face</code> 是 1～3、<code>skin</code> 是 1～8、<code>hair</code> 是 1～12，就没有“默认回退”这回事；即使值不在职业正常帧内，也会按该帧渲染。
+5. **游戏没有代码级默认回退。** <code>setPart()</code> 没有 try/catch、没有边界判断；越界/缺失/NaN 时发生的是 Flash <code>gotoAndStop</code> 的运行时行为（可能抛 <code>ArgumentError #2109</code>、夹到边界或保持原帧，取决于运行库和值），不能当成稳定的“回退到默认外观”。因此编辑器不应该静默 clamp，而应标注“有效但不正常 / 越界 / 特殊值”。
+
+补充：XBKP 的 head/body/hair/face/skin 精灵表与英文版逐字节相同（已核对），XBKP 的差异在 **akq 的 frames=150/200、size=0.75 和职业数值**，不是另一套外观素材。
+
 ### 5.5 武器对象 GunInfo
 
 ~~~text
@@ -769,7 +810,7 @@ case "workshopItem":
 - **版本目录**：<code>english</code>、<code>pzwboy</code>、<code>u77</code>、<code>xbkp</code> 四个 profile；U77 使用中文武器 ID，XBKP 使用 <code>classOverrides.xbkp.akq</code>。名称显示按 profile 选择 <code>name/pzwboyName/u77Name/xbkpName</code>。
 - **不静默修复缺陷**：打开时只诊断；<code>detect1/regen1</code> 保留并警告。英雄页的 <code>flaw</code> 下拉按“正常缺陷（type 3，负向）/ 配对增益（clash 指向缺陷）/ 其他跨类型词条”分组，并提供“切换为配对词条”控件；另有“按正常招募规则恢复为缺陷”按钮，点击后才把 <code>detect1→detect0</code>、<code>regen1→regen0</code>（有 <code>clash</code> 时按 clash，否则取第一个 type=3）。
 - **同类词条槽**：<code>trait</code>、<code>streak</code>、<code>weaponMod</code>、<code>armorMod</code> 与 <code>flaw</code> 一样，读档只按 ID 查表、不校验 type；下拉均提供“正常来源 + 其他词条（可读取）”分组，避免把跨类型值误判为损坏。
-- **外观素材预览**：英雄页用 FFDec 导出的 <code>head / hair / face</code> 精灵拼接头像，并显示 <code>body / skin</code> 等部件缩略图；提供配色/肤色色板点选。头像不是手绘 SVG，而是按游戏帧号从精灵表取图；完整 UnitMC 全身的 arm/leg 子 clip 组合仍未在预览中逐帧还原。
+- **外观素材预览**：英雄页用 FFDec 导出的 <code>head / hair / face</code> 精灵拼接头像，并显示 <code>body / skin</code> 等部件缩略图；按 <code>3.15 × 职业 size</code> 缩放，并显示正常帧/特殊帧/越界检查。头像不是手绘 SVG，而是按游戏帧号从精灵表取图；完整 UnitMC 全身的 arm/leg 子 clip 组合仍未在预览中逐帧还原。
 - **关卡**：60 个 0～3 下拉；显示长度、挑战标记、任务模式/地图/队伍；支持扩展、追加、删除末关、全部设为普通/困难/疯狂；不再把 2/3 降成 1。
 - **蓝图**：按 55 项 <code>itemAr</code> 提供名称选择器；诊断检查下标范围和 <code>bpBuilt</code> 的 11 个 type 覆盖；提供“补齐 bpBuilt 每类一件”（使用 11 个内置 bp 武器）。
 - **成就**：21 个复选框，按 achOrder 下标增删；保留未知下标并诊断；<code>achOb</code> JSON 编辑。

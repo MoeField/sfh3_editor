@@ -29,6 +29,15 @@ const {fileFrom, root} = require('./dom-mock');
   assert(editor.els.content.innerHTML.includes('外观素材预览'), '英雄页应包含外观素材预览标题');
   assert(editor.els.content.innerHTML.includes('assets/head.png'), '外观预览应使用解包的头像素材');
   assert(editor.els.content.innerHTML.includes('asset-portrait'), '外观预览应包含素材拼接头像');
+  assert(editor.els.content.innerHTML.includes('avatarCheck'), '外观预览应显示帧兼容性检查');
+  const Avatar = window.SFH3Avatar;
+  assert(Avatar.rawHead(81, 7) === 87, 'head 帧必须按原始 color 偏移，不能先把 color 夹到 1..6');
+  assert(Avatar.frameInfo('head', 276).valid, 'head 276 是有效帧');
+  assert(!Avatar.frameInfo('head', 277).valid, 'head 277 越界');
+  assert(!Avatar.frameInfo('hair', 13).valid, 'hair 13 超出 12 帧精灵');
+  const xbkpAkq = window.SFH3Core.classById('xbkp', 'akq');
+  assert(xbkpAkq.frames.join(',') === '150,200', 'XBKP 骑士正常帧应为 150/200');
+  assert(xbkpAkq.size === 0.75, 'XBKP 骑士 size 应为 0.75');
 
   // 未修改时应当字节级复原样本（验证 AMF 字符串/trait 表）。
   const out = editor.buildValidated();

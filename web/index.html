@@ -187,6 +187,12 @@
   .asset-part { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .asset-thumb { background-repeat: no-repeat; image-rendering: pixelated; border: 1px solid var(--border); border-radius: 6px; background-color: #0b1015; }
   .asset-part span { font-size: 10px; color: var(--muted); }
+  .appearance-check { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+  .check-line { font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .check-line b { color: var(--text); }
+  .check-line.ok b { color: var(--ok); }
+  .check-line.warn b { color: var(--warn); }
+  .check-line code { color: var(--text); font-size: 10px; }
   .class-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
   .class-checks label { display: flex; align-items: center; gap: 7px; }
   textarea.code { width: 100%; min-height: 90px; resize: vertical; font: 12px/1.5 "SFMono-Regular", Consolas, monospace; }
