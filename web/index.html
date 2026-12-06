@@ -68,7 +68,10 @@
     border-bottom: 1px solid var(--border);
   }
   .brand h1 { font-size: 18px; margin: 0; line-height: 1.25; }
+  .brand h1 .build-version { display: inline-block; margin-left: 7px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 500; vertical-align: 2px; letter-spacing: .3px; }
   .brand span { color: var(--muted); font-size: 12px; }
+  .brand a { color: var(--accent); text-decoration: none; }
+  .brand a:hover { text-decoration: underline; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
   main { flex: 1; display: flex; padding: 14px; min-height: 0; }
   .empty { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
@@ -232,8 +235,8 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>战火英雄3 存档编辑器</h1>
-      <span>网页版 · 本地解析 · 不校验游戏解锁顺序</span>
+      <h1>战火英雄3 存档编辑器 <span class="build-version" id="buildVersion" title="页面构建版本（日+小时+分钟），用于判断旧缓存">v—</span></h1>
+      <span>网页版 · 本地解析 · 不校验游戏解锁顺序 · <a href="https://github.com/MoeField/sfh3_editor" target="_blank" rel="noopener noreferrer">GitHub 项目</a></span>
     </div>
     <div class="actions">
       <button id="openBtn" class="primary">打开存档</button>
@@ -306,6 +309,7 @@
     </div>
   </div>
 
+  <script src="version.js"></script>
   <script src="amf.js"></script>
   <script src="data.js"></script>
   <script src="core.js"></script>

@@ -21,6 +21,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stamp build version
+        run: |
+          VERSION=$(TZ=Asia/Shanghai date +%d%H%M)
+          printf 'window.SFH3_BUILD = "%s";\n' "$VERSION" > web/version.js
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
 

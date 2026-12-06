@@ -7,6 +7,10 @@
   var Avatar = window.SFH3Avatar;
   if (!AmfSol || !DATA || !Core || !Avatar) throw new Error('存档编解码器、游戏数据、核心逻辑或外观预览未加载');
   Core.init(DATA);
+  var build = window.SFH3_BUILD || 'dev';
+  var buildEl = document.getElementById('buildVersion');
+  if (buildEl) buildEl.textContent = 'v' + build;
+  if (build !== 'dev') document.title = '战火英雄3 存档编辑器 · v' + build;
   var AmfInt = AmfSol.AmfInt;
   var Amf3Value = AmfSol.Amf3Value;
   var AmfByteArray = AmfSol.AmfByteArray;

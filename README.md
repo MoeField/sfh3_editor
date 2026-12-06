@@ -11,6 +11,7 @@
 - 基础资源、设置、出战队伍。
 - 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
 - 外观预览：用解包的 <code>head / hair / face</code> 精灵拼接头像，显示 <code>body / skin</code> 等部件缩略图；按职业 <code>3.15 × size</code> 缩放，并显示正常帧/特殊帧/越界检查。
+- 标题旁显示 <code>vDDHHMM</code> 构建版本（日+小时+分钟），用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。
 - 背包：0～10 武器分类、11 武器模组、12 装备/其他词条。
 - 商店 <code>storeItems</code> 与商品类型袋 <code>storeOrder</code>。
 - 关卡 0～3 难度进度、职业蓝图、55 项武器蓝图、21 个成就、<code>achOb</code> 计数。
@@ -35,7 +36,7 @@ U77 存档名为 <code>SFH3_SO_RFJJj3545jhH_MHHF.sol</code>；编辑器会自动
 
 ## 网页版与 GitHub Pages
 
-网页版是纯静态文件，没有构建步骤；GitHub Pages 直接发布 <code>web/</code> 目录。
+网页版是纯静态文件，没有前端构建步骤；GitHub Pages 直接发布 <code>web/</code> 目录，部署时在 CI 里写入构建版本。
 
 - 工作流：<code>.github/workflows/pages.yml</code>
 - 触发：推送到 <code>main</code>，或在 Actions 页面手动 <code>workflow_dispatch</code>
@@ -66,6 +67,7 @@ python3 -m http.server --directory web 8000
 | <code>web/data.js</code> | 由反编译源码生成的武器/职业/词条/成就/任务目录 |
 | <code>web/core.js</code> | 版本 profile、名称解析、蓝图、诊断、正常化 |
 | <code>web/avatar.js</code> | 解包精灵表索引与字段映射（head/body/hair/face/skin） |
+| <code>web/version.js</code> | 构建版本号（CI 部署时覆盖为当前日+小时+分钟） |
 | <code>web/assets/</code> | 从 SWF 导出的头/身体/头发/面部/皮肤精灵表 |
 | <code>web/app.js</code> | 编辑器界面与存档修改逻辑 |
 | <code>tools/extract_data.py</code> | 从四套 <code>decompiled/</code> 目录生成 <code>data.js</code> |
