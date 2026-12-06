@@ -10,7 +10,7 @@
 - 四个版本 profile：英文原版、Pzwboy 汉化、U77 汉化（中文武器 ID）、西部苦力怕汉化/平衡版（XBKP）。
 - 基础资源、设置、出战队伍。
 - 英雄：等级、经验、状态、缺陷（负向/配对增益/其他词条分组、配对切换）、职业特性、连杀、三组技能、装备、外观、主/副武器。
-- 外观预览：用解包的 <code>UNIT_new_305</code> idle 全身底图 + 当前 <code>head / hair / face</code> 精灵显示全身，<code>body / skin</code> 以部件缩略图展示；按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。
+- 外观预览：用解包的 <code>UNIT_new_305</code> idle 全身底图（去掉默认头，避免双头）+ 当前 <code>head / hair / face</code> 精灵显示全身，并按当前 <code>body</code> 帧叠加身体/背包；<code>body / skin</code> 也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。
 - 职业外观修正：检测到 <code>head/body</code> 不属于当前职业 <code>frames</code> 时，提供“按职业修正 / 全部修正”；坏存档的典型症状是所有职业都写成 <code>81/81</code>。
 - 标题旁显示 <code>vDDHHMM</code> 构建版本（日+小时+分钟），用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。
 - 背包：0～10 武器分类、11 武器模组、12 装备/其他词条。
@@ -69,7 +69,7 @@ python3 -m http.server --directory web 8000
 | <code>web/core.js</code> | 版本 profile、名称解析、蓝图、诊断、正常化 |
 | <code>web/avatar.js</code> | 解包精灵表索引与字段映射（head/body/hair/face/skin） |
 | <code>web/version.js</code> | 构建版本号（CI 部署时覆盖为当前日+小时+分钟） |
-| <code>web/assets/</code> | 从 SWF 导出的头/身体/头发/面部/皮肤精灵表，以及 <code>fullbody.png</code> 全身底图 |
+| <code>web/assets/</code> | 从 SWF 导出的头/身体/头发/面部/皮肤精灵表，以及 <code>fullbody_nohead.png</code> 全身底图 |
 | <code>web/app.js</code> | 编辑器界面与存档修改逻辑 |
 | <code>tools/extract_data.py</code> | 从四套 <code>decompiled/</code> 目录生成 <code>data.js</code> |
 | <code>tests/</code> | AMF、core、DOM mock 测试 |

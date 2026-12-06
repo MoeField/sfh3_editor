@@ -734,6 +734,7 @@
 
   function assetPortrait(plain, size) {
     var head = Avatar.headFrame(plain.head, plain.color);
+    var body = Avatar.bodyFrame(plain.body, plain.color);
     var hair = Avatar.hairFrame(plain.hair);
     var face = Avatar.faceFrame(plain.face);
     // UNIT_new_305 idle 的 90x120 裁剪；Menu 的显示比例是 3.15 x size，
@@ -743,9 +744,10 @@
     var h = 120 * scale;
     return '<div class="asset-portrait" style="width:' + w + 'px;height:' + h + 'px" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
       '<div class="asset-fullbody" style="width:' + w + 'px;height:' + h + 'px;background-size:' + w + 'px ' + h + 'px"></div>' +
-      '<div class="asset-layer" style="z-index:2;left:' + (16 * scale) + 'px;top:' + (5 * scale) + 'px;' + Avatar.style('head', head, scale) + '"></div>' +
-      '<div class="asset-layer" style="z-index:3;left:' + (34 * scale) + 'px;top:' + (21 * scale) + 'px;' + Avatar.style('face', face, scale) + '"></div>' +
-      '<div class="asset-layer" style="z-index:4;left:' + (18 * scale) + 'px;top:' + (19 * scale) + 'px;' + Avatar.style('hair', hair, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:2;left:' + (-46 * scale) + 'px;top:' + (-14 * scale) + 'px;' + Avatar.style('body', body, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:3;left:' + (16 * scale) + 'px;top:' + (5 * scale) + 'px;' + Avatar.style('head', head, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:4;left:' + (34 * scale) + 'px;top:' + (21 * scale) + 'px;' + Avatar.style('face', face, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:5;left:' + (18 * scale) + 'px;top:' + (19 * scale) + 'px;' + Avatar.style('hair', hair, scale) + '"></div>' +
     '</div>';
   }
 

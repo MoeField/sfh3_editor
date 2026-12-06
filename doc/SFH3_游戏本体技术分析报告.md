@@ -812,7 +812,7 @@ case "workshopItem":
 - **版本目录**：<code>english</code>、<code>pzwboy</code>、<code>u77</code>、<code>xbkp</code> 四个 profile；U77 使用中文武器 ID，XBKP 使用 <code>classOverrides.xbkp.akq</code>。名称显示按 profile 选择 <code>name/pzwboyName/u77Name/xbkpName</code>。
 - **不静默修复缺陷**：打开时只诊断；<code>detect1/regen1</code> 保留并警告。英雄页的 <code>flaw</code> 下拉按“正常缺陷（type 3，负向）/ 配对增益（clash 指向缺陷）/ 其他跨类型词条”分组，并提供“切换为配对词条”控件；另有“按正常招募规则恢复为缺陷”按钮，点击后才把 <code>detect1→detect0</code>、<code>regen1→regen0</code>（有 <code>clash</code> 时按 clash，否则取第一个 type=3）。
 - **同类词条槽**：<code>trait</code>、<code>streak</code>、<code>weaponMod</code>、<code>armorMod</code> 与 <code>flaw</code> 一样，读档只按 ID 查表、不校验 type；下拉均提供“正常来源 + 其他词条（可读取）”分组，避免把跨类型值误判为损坏。
-- **外观素材预览**：英雄页用 FFDec 导出的 <code>UNIT_new_305</code> idle 全身底图，叠加当前 <code>head / hair / face</code> 精灵，并显示 <code>body / skin</code> 等部件缩略图；按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。素材不是手绘 SVG；全身底图来自 Menu 的 <code>UNIT_new_305</code>，不是 UnitMC 战斗姿态。
+- **外观素材预览**：英雄页用 FFDec 导出的 <code>UNIT_new_305</code> idle 全身底图（去掉默认头，避免双头），叠加当前 <code>head / hair / face</code> 精灵，并按当前 <code>body</code> 帧叠加身体/背包；<code>body / skin</code> 等也有部件缩略图。按职业 size 相对缩放，并显示正常帧/特殊帧/越界检查。素材不是手绘 SVG；全身底图来自 Menu 的 <code>UNIT_new_305</code>，不是 UnitMC 战斗姿态。
 - **构建版本**：标题旁显示 <code>vDDHHMM</code>（日+小时+分钟），由 Pages 工作流在部署时写入 <code>web/version.js</code>，用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。
 - **职业外观修正**：编辑器检测 <code>head/body</code> 是否属于当前职业 <code>frames</code>；不属于时提供“按职业修正 / 全部修正”。典型坏档是所有职业都写 <code>81/81</code>，游戏里会显示成别的职业头/背包。
 - **关卡**：60 个 0～3 下拉；显示长度、挑战标记、任务模式/地图/队伍；支持扩展、追加、删除末关、全部设为普通/困难/疯狂；不再把 2/3 降成 1。
@@ -832,7 +832,7 @@ case "workshopItem":
 | --- | --- |
 | <code>web/core.js</code> | 纯数据层：profile/名称解析/蓝图/诊断/正常化，Node 可测 |
 | <code>web/avatar.js</code> | 外观素材索引：head/body/hair/face/skin 精灵表帧号 → CSS 背景位置 |
-| <code>web/assets/</code> | 从英文版 SWF 导出的精灵表（head/body/hair/face/skin）和 <code>UNIT_new_305</code> idle 全身底图 |
+| <code>web/assets/</code> | 从英文版 SWF 导出的精灵表（head/body/hair/face/skin）和 <code>UNIT_new_305</code> idle 无头全身底图 |
 | <code>web/version.js</code> | 构建版本号，Pages 部署时覆盖为当前日+小时+分钟 |
 | <code>web/data.js</code> | 由 <code>tools/extract_data.py</code> 从四版源码生成，含 66 武器/9 职业/109 词条/21 成就/60 任务 |
 | <code>tools/extract_data.py</code> | 解析 <code>addItem</code> 调用，生成数据目录；避免手工维护 ID 表 |
