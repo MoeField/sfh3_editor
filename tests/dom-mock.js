@@ -77,6 +77,7 @@ global.window.AmfSol = require(path.join(root, 'web/amf.js'));
 require(path.join(root, 'web/data.js'));
 global.window.SFH3Core = require(path.join(root, 'web/core.js'));
 global.window.SFH3Avatar = require(path.join(root, 'web/avatar.js'));
+require(path.join(root, 'web/guns.js'));
 require(path.join(root, 'web/app.js'));
 
 function fileFrom(bytes, name) {

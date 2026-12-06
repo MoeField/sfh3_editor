@@ -751,6 +751,48 @@
     '</div>';
   }
 
+  function weaponIcon(weapon) {
+    if (!weapon || !window.SFH3_GUNS) return '';
+    var def = Core.weaponById(weapon.id);
+    var candidates = [weapon.id];
+    if (def) candidates = candidates.concat([def.id, def.name, def.namePerf, def.xbkpName, def.u77Name, def.pzwboyName]);
+    var labels = window.SFH3_GUNS.labels || {};
+    var key = null;
+    for (var i = 0; i < candidates.length; i++) {
+      if (candidates[i] && Object.prototype.hasOwnProperty.call(labels, candidates[i])) { key = candidates[i]; break; }
+    }
+    if (!key) return '';
+    var idx = labels[key];
+    var cols = window.SFH3_GUNS.cols || 7;
+    var cw = window.SFH3_GUNS.cw || 152;
+    var ch = window.SFH3_GUNS.ch || 107;
+    var rows = Math.ceil(Object.keys(labels).length / cols);
+    var scale = 0.5;
+    var col = idx % cols;
+    var row = Math.floor(idx / cols);
+    return '<div class="weapon-icon" style="width:' + (cw * scale) + 'px;height:' + (ch * scale) + 'px;' +
+      'background-image:url(\'assets/guns.png\');' +
+      'background-size:' + (cw * cols * scale) + 'px ' + (ch * rows * scale) + 'px;' +
+      'background-position:' + (-col * cw * scale) + 'px ' + (-row * ch * scale) + 'px;"></div>';
+  }
+
+  function weaponShowcase(hero) {
+    var slots = [['primary', '主武器'], ['secondary', '副武器']];
+    return '<div class="weapon-showcase">' + slots.map(function (slot) {
+      var weapon = hero[slot[0]];
+      var def = weapon ? Core.weaponById(weapon.id) : null;
+      var name = weapon
+        ? weaponName(weapon)
+        : (slot[0] === 'primary' ? '默认主武器' : '默认副武器');
+      var meta = weapon
+        ? 'Lv.' + intVal(weapon.level) + ' · 品质 ' + intVal(weapon.rarity) + ' · 强化 ' + intVal(weapon.upgrades)
+        : '空（游戏会使用职业默认武器）';
+      return '<div class="weapon-slot">' + weaponIcon(weapon) +
+        '<div class="weapon-copy"><strong>' + esc(slot[1] + ' · ' + name) + '</strong><small>' +
+        esc(meta) + (def && def.type != null ? ' · type ' + esc(def.type) : '') + '</small></div></div>';
+    }).join('') + '</div>';
+  }
+
   function assetPart(sheet, frame, label, scale) {
     return '<div class="asset-part"><div class="asset-thumb" style="' + Avatar.style(sheet, frame, scale) +
       '" title="' + esc(sheet + ' 帧 ' + frame) + '"></div><span>' + esc(label) + '</span></div>';
@@ -843,6 +885,7 @@
           assetPart('face', face, '面部 ' + face, 1.5) +
           assetPart('skin', skinFrame, '肤色 ' + skinFrame, 1.5) +
         '</div>' +
+        weaponShowcase(hero) +
         '<div class="avatar-swatches" aria-label="配色">' + colorSwatches + '</div>' +
         '<div class="avatar-swatches" aria-label="肤色">' + skinSwatches + '</div>' +
       '</div>' +

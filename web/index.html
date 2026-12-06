@@ -191,6 +191,12 @@
   .asset-part { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .asset-thumb { background-repeat: no-repeat; image-rendering: pixelated; border: 1px solid var(--border); border-radius: 6px; background-color: #0b1015; }
   .asset-part span { font-size: 10px; color: var(--muted); }
+  .weapon-showcase { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .weapon-slot { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); }
+  .weapon-icon { flex: 0 0 auto; background-repeat: no-repeat; image-rendering: pixelated; }
+  .weapon-copy { min-width: 0; }
+  .weapon-copy strong { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .weapon-copy small { display: block; color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .appearance-check { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
   .check-line { font-size: 11px; line-height: 1.45; color: var(--muted); }
   .check-line b { color: var(--text); }
@@ -323,6 +329,7 @@
   <script src="data.js"></script>
   <script src="core.js"></script>
   <script src="avatar.js"></script>
+  <script src="guns.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
