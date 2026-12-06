@@ -72,10 +72,15 @@
     ctx.restore();
   }
 
-  function drawFace(ctx, data, hero, scale, headMatrix) {
-    // face/hair are children of head; use their authored relative offsets.
+  function drawFace(ctx, data, hero, scale, headMatrix, headFrame) {
+    // face/hair are children of head; align by their per-frame content bboxes.
     var face = frameOf(data, 'face', hero.face);
     var hair = frameOf(data, 'hair', hero.hair);
+    var hb = data.parts.head.bboxes[headFrame - 1] || [0, 0, 0, 0];
+    var fb = data.parts.face.bboxes[face - 1] || [0, 0, 0, 0];
+    var rb = data.parts.hair.bboxes[hair - 1] || [0, 0, 0, 0];
+    var faceOff = [fb[0] - hb[0], fb[1] - hb[1]];
+    var hairOff = [rb[0] - hb[0], rb[1] - hb[1]];
     function layer(role, f, ox, oy) {
       var m = data.parts[role], img = data.images[role];
       var idx = f - 1, col = idx % m.cols, row = Math.floor(idx / m.cols);
@@ -88,8 +93,8 @@
       ctx.drawImage(img, col * m.cw + bbox[0], row * m.ch + bbox[1], bbox[2], bbox[3], 0, 0, bbox[2], bbox[3]);
       ctx.restore();
     }
-    layer('face', face, 16, 2);
-    layer('hair', hair, 0, 0);
+    layer('face', face, faceOff[0], faceOff[1]);
+    layer('hair', hair, hairOff[0], hairOff[1]);
   }
 
   function draw(data, canvas, hero, size, frameIndex) {
@@ -109,7 +114,8 @@
       if (!p || !role) continue;
       var frame = role === 'head' ? headFrame : bodyFrame;
       drawPart(ctx, data, role, frame, p.matrix, scale);
-      if (name === 'head' && headMatrix) drawFace(ctx, data, hero, scale, headMatrix);
+      // face/hair are already baked into the exported head frame; overlaying them
+      // with guessed offsets creates a second face. Draw the head only for now.
     }
   }
 
