@@ -736,11 +736,16 @@
     var head = Avatar.headFrame(plain.head, plain.color);
     var hair = Avatar.hairFrame(plain.hair);
     var face = Avatar.faceFrame(plain.face);
-    var scale = 3.15 * (Number.isFinite(Number(size)) && Number(size) > 0 ? Number(size) : 1);
-    return '<div class="asset-portrait" style="width:' + (60 * scale) + 'px;height:' + (52 * scale) + 'px" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
-      '<div class="asset-layer" style="z-index:1;left:' + (4 * scale) + 'px;top:' + (4 * scale) + 'px;' + Avatar.style('head', head, scale) + '"></div>' +
-      '<div class="asset-layer" style="z-index:2;left:' + (22 * scale) + 'px;top:' + (20 * scale) + 'px;' + Avatar.style('face', face, scale) + '"></div>' +
-      '<div class="asset-layer" style="z-index:3;left:' + (6 * scale) + 'px;top:' + (18 * scale) + 'px;' + Avatar.style('hair', hair, scale) + '"></div>' +
+    // UNIT_new_305 idle 的 90x120 裁剪；Menu 的显示比例是 3.15 x size，
+    // 这里用 2.2 作为卡片内的可读比例，保持同样的职业相对大小。
+    var scale = 2.2 * (Number.isFinite(Number(size)) && Number(size) > 0 ? Number(size) : 1);
+    var w = 90 * scale;
+    var h = 120 * scale;
+    return '<div class="asset-portrait" style="width:' + w + 'px;height:' + h + 'px" title="head ' + head + ' · hair ' + hair + ' · face ' + face + '">' +
+      '<div class="asset-fullbody" style="width:' + w + 'px;height:' + h + 'px;background-size:' + w + 'px ' + h + 'px"></div>' +
+      '<div class="asset-layer" style="z-index:2;left:' + (16 * scale) + 'px;top:' + (5 * scale) + 'px;' + Avatar.style('head', head, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:3;left:' + (34 * scale) + 'px;top:' + (21 * scale) + 'px;' + Avatar.style('face', face, scale) + '"></div>' +
+      '<div class="asset-layer" style="z-index:4;left:' + (18 * scale) + 'px;top:' + (19 * scale) + 'px;' + Avatar.style('hair', hair, scale) + '"></div>' +
     '</div>';
   }
 
@@ -827,7 +832,7 @@
       '<div class="avatar-stage" id="avatarStage">' + assetPortrait(plain, cls.size) + '</div>' +
       '<div class="avatar-side">' +
         '<div class="card-head"><div class="card-title">外观素材预览</div><span class="badge">游戏素材</span></div>' +
-        '<div class="hint">头像按 <code>3.15 × 职业 size</code> 缩放（Menu 的显示逻辑）；body / skin 以部件缩略图展示。head/body 用 <code>值 + color − 1</code> 取帧。</div>' +
+        '<div class="hint">全身按 <code>2.2 × 职业 size</code> 在卡片内显示（游戏 Menu 为 <code>3.15 × size</code>）；头部用当前 head/hair/face 叠加，body / skin 以部件缩略图展示。head/body 用 <code>值 + color − 1</code> 取帧。</div>' +
         '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
         '<div class="appearance-check" id="avatarCheck">' + appearanceCheck(plain, cls) + '</div>' +
         '<div class="avatar-parts">' +

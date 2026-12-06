@@ -29,6 +29,7 @@ const {fileFrom, root} = require('./dom-mock');
   assert(editor.els.content.innerHTML.includes('外观素材预览'), '英雄页应包含外观素材预览标题');
   assert(editor.els.content.innerHTML.includes('assets/head.png'), '外观预览应使用解包的头像素材');
   assert(editor.els.content.innerHTML.includes('asset-portrait'), '外观预览应包含素材拼接头像');
+  assert(editor.els.content.innerHTML.includes('asset-fullbody'), '外观预览应包含 UNIT_new 全身底图');
   assert(editor.els.content.innerHTML.includes('avatarCheck'), '外观预览应显示帧兼容性检查');
   const Avatar = window.SFH3Avatar;
   assert(Avatar.rawHead(81, 7) === 87, 'head 帧必须按原始 color 偏移，不能先把 color 夹到 1..6');
