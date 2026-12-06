@@ -658,6 +658,8 @@ setPart(mc, unitInfo, "face" | "skin" | "hair")
 
 补充：XBKP 的 head/body/hair/face/skin 精灵表与英文版逐字节相同（已核对），XBKP 的差异在 **akq 的 frames=150/200、size=0.75 和职业数值**，不是另一套外观素材。
 
+编辑器处理：读档时**不自动改写**外观；只在当前职业的 <code>frames</code> 与 <code>head/body</code> 不匹配时显示警告，并提供“按职业修正 / 全部修正”。修改职业下拉时会自动把不兼容的 <code>head/body</code> 修正到新职业 <code>frames[0]</code>，因为跨职业帧虽然不是无效值，但会显示成别的职业外观。
+
 ### 5.5 武器对象 GunInfo
 
 ~~~text
@@ -812,6 +814,7 @@ case "workshopItem":
 - **同类词条槽**：<code>trait</code>、<code>streak</code>、<code>weaponMod</code>、<code>armorMod</code> 与 <code>flaw</code> 一样，读档只按 ID 查表、不校验 type；下拉均提供“正常来源 + 其他词条（可读取）”分组，避免把跨类型值误判为损坏。
 - **外观素材预览**：英雄页用 FFDec 导出的 <code>head / hair / face</code> 精灵拼接头像，并显示 <code>body / skin</code> 等部件缩略图；按 <code>3.15 × 职业 size</code> 缩放，并显示正常帧/特殊帧/越界检查。头像不是手绘 SVG，而是按游戏帧号从精灵表取图；完整 UnitMC 全身的 arm/leg 子 clip 组合仍未在预览中逐帧还原。
 - **构建版本**：标题旁显示 <code>vDDHHMM</code>（日+小时+分钟），由 Pages 工作流在部署时写入 <code>web/version.js</code>，用于判断是否加载了旧缓存；标题下提供 GitHub 项目链接。
+- **职业外观修正**：编辑器检测 <code>head/body</code> 是否属于当前职业 <code>frames</code>；不属于时提供“按职业修正 / 全部修正”。典型坏档是所有职业都写 <code>81/81</code>，游戏里会显示成别的职业头/背包。
 - **关卡**：60 个 0～3 下拉；显示长度、挑战标记、任务模式/地图/队伍；支持扩展、追加、删除末关、全部设为普通/困难/疯狂；不再把 2/3 降成 1。
 - **蓝图**：按 55 项 <code>itemAr</code> 提供名称选择器；诊断检查下标范围和 <code>bpBuilt</code> 的 11 个 type 覆盖；提供“补齐 bpBuilt 每类一件”（使用 11 个内置 bp 武器）。
 - **成就**：21 个复选框，按 achOrder 下标增删；保留未知下标并诊断；<code>achOb</code> JSON 编辑。

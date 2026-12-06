@@ -675,6 +675,31 @@
     };
   }
 
+  function classFrames(hero) {
+    var cls = Core.classById(state.profile, hero.cls) || Core.classById(state.profile, 'eng');
+    return (cls.frames || []).map(function (v) { return Number(v); });
+  }
+
+  function appearanceMismatch(hero) {
+    var frames = classFrames(hero);
+    return frames.indexOf(intVal(hero.head)) === -1 || frames.indexOf(intVal(hero.body)) === -1;
+  }
+
+  function fixHeroAppearance(hero) {
+    var frames = classFrames(hero);
+    if (!frames.length) return [];
+    var changed = [];
+    if (frames.indexOf(intVal(hero.head)) === -1) {
+      hero.head = makeIntLike(frames[0], hero.head);
+      changed.push('head');
+    }
+    if (frames.indexOf(intVal(hero.body)) === -1) {
+      hero.body = makeIntLike(frames[0], hero.body);
+      changed.push('body');
+    }
+    return changed;
+  }
+
   function readPreviewHero(hero) {
     var out = avatarHero(hero);
     ['head', 'body', 'face', 'skin', 'hair', 'color'].forEach(function (key) {
@@ -841,6 +866,9 @@
       return;
     }
     var cls = Core.classById(state.profile, hero.cls) || Core.classById(state.profile, 'eng');
+    var badAppearanceCount = heroes().filter(function (item) {
+      return item && typeof item === 'object' && appearanceMismatch(item);
+    }).length;
     var list = heroes().map(function (item, index) {
       item = item || {};
       var itemCls = Core.classById(state.profile, item.cls);
@@ -883,7 +911,9 @@
         '<div class="hero-list">' + list + '</div><div class="tools" style="margin-top:10px">' +
         '<button id="addHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>新增</button>' +
         '<button id="duplicateHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>复制</button>' +
-        '<button id="deleteHeroBtn" class="danger" ' + (heroes().length <= 1 ? 'disabled' : '') + '>删除</button></div></div>' +
+        '<button id="deleteHeroBtn" class="danger" ' + (heroes().length <= 1 ? 'disabled' : '') + '>删除</button></div>' +
+        (badAppearanceCount ? '<div class="hint" style="color:var(--warn);margin-top:8px">检测到 ' + badAppearanceCount + ' 个英雄的 head/body 不属于当前职业正常帧。<button id="fixAllAppearance">全部修正</button></div>' : '') +
+        '</div>' +
       '<div style="min-width:0">' + avatarCard(hero, cls) + '<div class="card"><div class="card-title">基础资料</div><div class="form-grid">' +
         field('名称', '<input data-h="name" value="' + esc(hero.name) + '">') +
         field('职业', '<select data-h="cls">' + optionTags(DATA.classes.map(function (item) { return item.id; }), hero.cls, function (id) {
@@ -924,6 +954,7 @@
             : '<input type="number" min="0" data-h="' + key + '" data-kind="int" value="' + intVal(hero[key]) + '">';
           return field(labels[key], control);
         }).join('') + '</div></div>' +
+        (appearanceMismatch(hero) ? '<div class="hint" style="color:var(--warn);margin-top:8px">当前 head/body 不属于 ' + esc(className(cls.id)) + ' 正常帧 ' + esc((cls.frames || []).join(' / ')) + '。<button id="fixHeroAppearance">按职业修正</button></div>' : '') +
       '<div class="subsection"><h3>技能候选与选择</h3>' + perkRows + '</div>' +
       '<div class="subsection"><h3>模组</h3><div class="form-grid">' +
         field('武器模组', '<select data-h="weaponMod" data-nullable="1"><option value="">无</option>' + optionGroups(slotGroups(
@@ -958,6 +989,21 @@
       state.heroIndex = Math.max(0, Math.min(index, heroes().length - 1));
       markDirty(); render();
     });
+    var fixOneAppearance = document.getElementById('fixHeroAppearance');
+    if (fixOneAppearance) fixOneAppearance.addEventListener('click', function () {
+      var changed = fixHeroAppearance(hero);
+      markDirty(); render();
+      setStatus('已按 ' + className(cls.id) + ' 正常帧修正 ' + changed.join(' / ') + '。', 'ok');
+    });
+    var fixAllAppearance = document.getElementById('fixAllAppearance');
+    if (fixAllAppearance) fixAllAppearance.addEventListener('click', function () {
+      var count = 0;
+      heroes().forEach(function (item) {
+        if (item && typeof item === 'object') count += fixHeroAppearance(item).length;
+      });
+      markDirty(); render();
+      setStatus('已按各职业正常帧修正 ' + count + ' 个 head/body 字段。', 'ok');
+    });
     var applyFlawPair = document.getElementById('applyFlawPair');
     if (applyFlawPair) applyFlawPair.addEventListener('click', function () {
       var select = document.getElementById('flawPairSelect');
@@ -989,6 +1035,7 @@
         else hero[key] = input.value;
         if (key === 'cls') {
           Core.normalizeHeroClass(state.profile, hero);
+          fixHeroAppearance(hero);
           wrapHeroPerks(hero);
         }
         markDirty(); render();

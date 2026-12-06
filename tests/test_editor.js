@@ -39,6 +39,19 @@ const {fileFrom, root} = require('./dom-mock');
   assert(xbkpAkq.frames.join(',') === '150,200', 'XBKP 骑士正常帧应为 150/200');
   assert(xbkpAkq.size === 0.75, 'XBKP 骑士 size 应为 0.75');
 
+  // 坏存档：所有职业都写 head/body=81，应出现全局修正提示。
+  const badBytes = fs.readFileSync(path.join(root, 'tests/fixtures/SFH3_bad_appearance.sol'));
+  await editor.loadFile(fileFrom(badBytes, 'SFH3_SO_RFJJj3545jhH.sol'), null);
+  state.tab = 'heroes';
+  editor.render();
+  assert(editor.els.content.innerHTML.includes('不属于当前职业正常帧'), '坏存档应提示职业帧不匹配');
+  assert(editor.els.content.innerHTML.includes('fixAllAppearance'), '坏存档应提供全部修正按钮');
+
+  // 恢复好样本，继续做字节级复原验证。
+  await editor.loadFile(fileFrom(bytes, 'SFH3_SO_RFJJj3545jhH.sol'), null);
+  state.tab = 'heroes';
+  editor.render();
+
   // 未修改时应当字节级复原样本（验证 AMF 字符串/trait 表）。
   const out = editor.buildValidated();
   assert.strictEqual(Buffer.compare(Buffer.from(out), bytes), 0, '未修改导出的字节应与样本一致');
