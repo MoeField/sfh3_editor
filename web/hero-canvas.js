@@ -31,7 +31,7 @@
     loadPromise = Promise.all([
       fetch('assets/parts.json').then(function (r) { return r.json(); }),
       fetch('unitnew_idle.json').then(function (r) { return r.json(); }),
-      loadImage('assets/idle_base.png')
+      loadImage('assets/idle_full.png')
     ]).then(function (values) {
       var parts = values[0], manifest = values[1], base = values[2];
       return Promise.all(Object.keys(parts).map(function (role) {
@@ -112,8 +112,14 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.drawImage(data.base, frameIndex * 90, 0, 90, 120, 0, 0, 90, 120);
     ctx.restore();
-    // Keep the authored UNIT_new full body intact until the runtime body/head
-    // frame mapping is resolved; do not overlay part frames here.
+    var parts = {};
+    f.parts.forEach(function (p) { parts[p.name] = p; });
+    ['body','waist','head'].forEach(function (name) {
+      var p = parts[name], role = ROLES[name];
+      if (!p || !role) return;
+      var frame = role === 'head' ? headFrame : bodyFrame;
+      drawPart(ctx, data, role, frame, p.matrix, scale);
+    });
   }
 
   function mount(canvas, hero, size) {
