@@ -39,22 +39,25 @@
   }
 
   function cellDataUrl(data, role, frame) {
+    data._cellCache = data._cellCache || {};
+    var key = role + ':' + frame;
+    if (data._cellCache[key]) return data._cellCache[key];
     var m = data.parts[role], img = data.images[role];
     var idx = frame - 1, col = idx % m.cols, row = Math.floor(idx / m.cols);
     var c = document.createElement('canvas'); c.width = m.cw; c.height = m.ch;
     var ctx = c.getContext('2d');
     ctx.drawImage(img, col * m.cw, row * m.ch, m.cw, m.ch, 0, 0, m.cw, m.ch);
-    return c.toDataURL('image/png');
+    return data._cellCache[key] = c.toDataURL('image/png');
   }
 
-  function replacePart(svg, data, name, frame) {
-    var m = data.parts[name];
-    var re = new RegExp('<use[^>]*id="' + name + '"[^>]*/>');
+  function replacePart(svg, data, tagName, role, frame) {
+    var m = data.parts[role];
+    var re = new RegExp('<use[^>]*id="' + tagName + '"[^>]*/>');
     var match = svg.match(re);
     if (!match) return svg;
     var tag = match[0];
     var tr = (tag.match(/transform="([^"]+)"/) || [])[1] || 'matrix(1,0,0,1,0,0)';
-    var url = cellDataUrl(data, name, frame);
+    var url = cellDataUrl(data, role, frame);
     var img = '<g transform="' + tr + '"><image x="' + (-m.registration[0]) + '" y="' + (-m.registration[1]) +
       '" width="' + m.cw + '" height="' + m.ch + '" href="' + url + '"/></g>';
     return svg.replace(tag, img);
@@ -70,9 +73,21 @@
     }));
     return svgLoader.then(function (svgs) {
       return Promise.all(svgs.map(function (svg, i) {
-        var s = replacePart(svg, data, 'body', bodyFrame);
-        s = replacePart(s, data, 'waist', bodyFrame);
-        s = replacePart(s, data, 'head', headFrame);
+        var s = replacePart(svg, data, 'body', 'body', bodyFrame);
+        s = replacePart(s, data, 'waist', 'waist', bodyFrame);
+        s = replacePart(s, data, 'head', 'head', headFrame);
+        s = replacePart(s, data, 'backShin', 'shin', bodyFrame);
+        s = replacePart(s, data, 'backLeg', 'leg', bodyFrame);
+        s = replacePart(s, data, 'backFoot', 'foot', bodyFrame);
+        s = replacePart(s, data, 'backArm', 'arm', bodyFrame);
+        s = replacePart(s, data, 'backForearm', 'forearm', bodyFrame);
+        s = replacePart(s, data, 'backHand', 'hand', bodyFrame);
+        s = replacePart(s, data, 'frontShin', 'shin', bodyFrame);
+        s = replacePart(s, data, 'frontLeg', 'leg', bodyFrame);
+        s = replacePart(s, data, 'frontFoot', 'foot', bodyFrame);
+        s = replacePart(s, data, 'frontArm', 'arm', bodyFrame);
+        s = replacePart(s, data, 'frontForearm', 'forearm', bodyFrame);
+        s = replacePart(s, data, 'frontHand', 'hand', bodyFrame);
         var src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
         return loadImage(src);
       }));
