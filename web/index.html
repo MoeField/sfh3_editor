@@ -221,6 +221,7 @@
   .statusbar .msg.err { color: var(--err); }
   .statusbar .msg.warn { color: var(--warn); }
   .dirty-flag { color: var(--warn); }
+  .legal-bar { padding: 6px 16px; border-top: 1px solid var(--border); background: rgba(0,0,0,.18); color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.66); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 100; }
   .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: min(980px, 100%); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
   .modal-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
@@ -293,6 +294,12 @@
       </div>
     </section>
   </main>
+
+  <div class="legal-bar">
+    本工具为非官方粉丝制作的存档编辑器，与 Sky9 Games / Armor Games 无隶属关系。
+    《Strike Force Heroes 3》的图像、音频、代码等素材版权归 Sky9 Games 及相应权利方所有，
+    此处仅用于存档编辑与外观预览，不作商业用途。
+  </div>
 
   <footer class="statusbar">
     <span class="msg" id="statusText">请打开一个 SFH3 .sol 存档</span>
