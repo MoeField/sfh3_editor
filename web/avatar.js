@@ -20,7 +20,8 @@
     {main: '#6a7a45'}, {main: '#3f607c'}, {main: '#7d4141'},
     {main: '#5d4a7d'}, {main: '#4a5058'}, {main: '#8a6a48'}
   ];
-  var SKIN = ['#f2c9a2', '#e7b189', '#d99a70', '#c37f56', '#a96543', '#8c4f34', '#f7ddc5', '#d8a27b'];
+  // 肤色 1..8 的实际主色，取自 skin 精灵表每一帧的最大不透明色块
+  var SKIN = ['#edded0', '#eacfb4', '#ffd4a4', '#e9bb6d', '#f7e0a5', '#e8ac7a', '#c08b63', '#b4620f'];
 
   var SHEETS = {
     head: {file: 'assets/head.png', cw: 52, ch: 44, cols: 16, count: 276},

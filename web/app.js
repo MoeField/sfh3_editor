@@ -25,6 +25,7 @@
     tab: 'basic',
     dirty: false,
     allowErrors: false,
+    layers: null,
     diagnostics: {errors: [], warnings: [], infos: []},
     heroIndex: 0,
     inventoryCategory: 0,
@@ -72,7 +73,8 @@
   }
 
   function makeIntLike(value, sample) {
-    var n = Math.trunc(Number(value));
+    var raw = value instanceof AmfInt ? value.value : value;
+    var n = Math.trunc(Number(raw));
     if (!Number.isFinite(n)) n = 0;
     var useInt = sample instanceof AmfInt || sample === undefined;
     if (useInt && n >= -268435456 && n <= 268435455) return new AmfInt(n);
@@ -668,6 +670,114 @@
     }));
   }
 
+  // ------------------------------------------------ 特殊外观预设（取自 Stats_Classes.newHero）
+
+  var SKIN_PRESETS = [
+    {
+      label: '开发者（最后一关 Devs de la muerte 的敌人）',
+      items: [
+        {id: 'justin', label: 'Justin · 忍者外观', note: 'head=body=242，color=1', name: 'Justin', cls: 'nin', color: 1, head: 242, body: 242},
+        {id: 'mike', label: 'Mike · 佣兵外观', note: 'head=body=241，color=1', name: 'Mike', cls: 'mer', color: 1, head: 241, body: 241}
+      ]
+    },
+    {
+      label: '敌方单位（e*，不可招募）',
+      items: [
+        {id: 'eNin', label: '敌兵 · 忍者', note: 'nin 帧 61，color=4', cls: 'nin', color: 4, head: 61, body: 61},
+        {id: 'eMer', label: '敌兵 · 佣兵', note: 'mer 帧 151；color 在游戏里随机，这里保留当前值', cls: 'mer', head: 151, body: 151},
+        {id: 'eMed', label: '敌兵 · 医疗', note: 'med 头 1 / 身 11，color=6', cls: 'med', color: 6, head: 1, body: 11},
+        {id: 'eSni', label: '敌兵 · 狙击', note: 'sni 帧 101，color=4', cls: 'sni', color: 4, head: 101, body: 101},
+        {id: 'eEli1', label: '敌兵 · 精英 I', note: 'eli 帧 31，color=2', cls: 'eli', color: 2, head: 31, body: 31},
+        {id: 'eEli2', label: '敌兵 · 精英 II', note: 'eli 帧 31，color=6', cls: 'eli', color: 6, head: 31, body: 31},
+        {id: 'eEli3', label: '敌兵 · 精英 III', note: 'eli 帧 31，color=5', cls: 'eli', color: 5, head: 31, body: 31},
+        {id: 'eEli4', label: '敌兵 · 精英 IV', note: 'eli 帧 31，color=1', cls: 'eli', color: 1, head: 31, body: 31},
+        {id: 'eEli5', label: '敌兵 · 精英 V', note: 'eli 帧 31，color=3', cls: 'eli', color: 3, head: 31, body: 31}
+      ]
+    },
+    {
+      label: '独特职业英雄（$xxx，不可招募）',
+      items: [
+        {id: '$eng', label: 'Nathan · 工程', note: 'head=body=161，color=2', name: 'Nathan', cls: 'eng', color: 2, head: 161, body: 161},
+        {id: '$sni', label: 'Jyn · 狙击', note: 'head=body=171，color=4', name: 'Jyn', cls: 'sni', color: 4, head: 171, body: 171},
+        {id: '$jug', label: 'Tower · 重装', note: 'head=body=181，color=4', name: 'Tower', cls: 'jug', color: 4, head: 181, body: 181},
+        {id: '$mer', label: 'Dex · 佣兵', note: 'head=body=191，color=1', name: 'Dex', cls: 'mer', color: 1, head: 191, body: 191},
+        {id: '$med', label: 'Mayday · 医疗', note: 'head=body=201，color=5', name: 'Mayday', cls: 'med', color: 5, head: 201, body: 201},
+        {id: '$gun', label: 'Calamity · 枪手', note: 'head=body=211，color=6', name: 'Calamity', cls: 'gun', color: 6, head: 211, body: 211},
+        {id: '$eli', label: 'Fatale · 精英', note: 'head=body=221，color=2', name: 'Fatale', cls: 'eli', color: 2, head: 221, body: 221},
+        {id: '$nin', label: 'Evelynn · 忍者', note: 'head=body=231，color=4', name: 'Evelynn', cls: 'nin', color: 4, head: 231, body: 231},
+        {id: '$akq', label: 'Rusty · 王牌', note: 'head=body=251，color=5', name: 'Rusty', cls: 'akq', color: 5, head: 251, body: 251}
+      ]
+    },
+    {
+      label: '初始英雄（starter1 / starter2）',
+      items: [
+        {id: 'starter1', label: 'Wesley · 工程', note: 'head 81，color 3，face 3，skin 2，hair 13', name: 'Wesley', cls: 'eng', color: 3, head: 81, body: 81, face: 3, skin: 2, hair: 13},
+        {id: 'starter2', label: 'Sanchez · 枪手', note: 'head 51，color 1，face 1，skin 4，hair 1', name: 'Sanchez', cls: 'gun', color: 1, head: 51, body: 51, face: 1, skin: 4, hair: 1}
+      ]
+    }
+  ];
+
+  function presetById(id) {
+    for (var i = 0; i < SKIN_PRESETS.length; i++) {
+      var items = SKIN_PRESETS[i].items;
+      for (var j = 0; j < items.length; j++) {
+        if (items[j].id === id) return items[j];
+      }
+    }
+    return null;
+  }
+
+  function applySkinPreset(hero, preset, withClass) {
+    if (withClass) {
+      if (preset.name) hero.name = preset.name;
+      if (preset.cls) hero.cls = preset.cls;
+    }
+    ['color', 'head', 'body', 'face', 'skin', 'hair'].forEach(function (key) {
+      if (preset[key] != null) hero[key] = makeIntLike(preset[key], hero[key]);
+    });
+    wrapHero(hero);
+  }
+
+  function clampFrame(value, count) {
+    var n = Math.trunc(Number(value));
+    if (!Number.isFinite(n) || n < 1) n = 1;
+    return Math.min(count, n);
+  }
+
+  function frameMeta() {
+    return (state.layers && state.layers.meta) || {headFrames: 276, bodyFrames: 333};
+  }
+
+  function shownFrames(hero) {
+    var meta = frameMeta();
+    var color = Number(hero.color);
+    if (!Number.isFinite(color)) color = 1;
+    var headRaw = Number(hero.head) + color - 1;
+    var bodyRaw = Number(hero.body) + color - 1;
+    return {
+      color: color,
+      headRaw: headRaw,
+      bodyRaw: bodyRaw,
+      head: clampFrame(headRaw, meta.headFrames),
+      body: clampFrame(bodyRaw, meta.bodyFrames)
+    };
+  }
+
+  function headLayerRecord(frame) {
+    if (!state.layers) return null;
+    return state.layers.head[String(frame)] || null;
+  }
+
+  function bodyLayerRecord(frame) {
+    if (!state.layers) return null;
+    return state.layers.body[String(frame)] || null;
+  }
+
+  function stripCount(role) {
+    var counts = state.layers && state.layers.counts;
+    return (counts && counts[role]) || 1;
+  }
+
   function avatarHero(hero) {
     return {
       cls: hero.cls,
@@ -719,22 +829,20 @@
   }
 
   function avatarMeta(hero) {
+    var shown = shownFrames(hero);
+    var headRec = headLayerRecord(shown.head);
     var rows = [
       ['职业', className(hero.cls)],
       ['等级', hero.level],
-      ['面部帧', hero.face],
-      ['肤色帧', hero.skin],
-      ['发型帧', hero.hair],
-      ['颜色偏移', hero.color],
-      ['头部基准帧', hero.head],
-      ['身体基准帧', hero.body]
+      ['头部帧', hero.head + ' + ' + shown.color + ' − 1 = ' + shown.head],
+      ['身体帧', hero.body + ' + ' + shown.color + ' − 1 = ' + shown.body],
+      ['面部', hero.face + '（' + (headRec ? '本帧生效' : '本帧无面部层') + '）'],
+      ['肤色', hero.skin + '（1–8）'],
+      ['发型', hero.hair + '（' + (headRec && headRec.h ? '本帧生效' : '本帧无发型层') + '）'],
+      ['颜色偏移', hero.color]
     ];
     return rows.map(function (row) {
-      var title = (row[0] === '头部基准帧' || row[0] === '身体基准帧')
-        ? '游戏动画帧号；头像/部件按解包精灵帧显示'
-        : '';
-      var value = (typeof row[1] === 'number' && !Number.isFinite(row[1])) ? '-' : row[1];
-      return '<span class="badge" title="' + esc(title) + '">' + esc(row[0]) + ' ' + esc(value) + '</span>';
+      return '<span class="badge">' + esc(row[0]) + ' ' + esc(row[1]) + '</span>';
     }).join('');
   }
 
@@ -789,31 +897,28 @@
     }).join('') + '</div>';
   }
 
-  function mountHeroCanvas(hero) {
+  function mountHeroCanvas(plain) {
     var canvas = document.getElementById('heroCanvas');
     if (!canvas || !window.SFH3HeroRenderer) return;
-    var plain = avatarHero(hero);
     var cls = Core.classById(state.profile, plain.cls) || Core.classById(state.profile, 'eng');
     window.SFH3HeroRenderer.mount(canvas, plain, cls.size);
   }
 
-  function assetPart(sheet, frame, label, scale) {
-    return '<div class="asset-part"><div class="asset-thumb" style="' + Avatar.style(sheet, frame, scale) +
-      '" title="' + esc(sheet + ' 帧 ' + frame) + '"></div><span>' + esc(label) + '</span></div>';
+  function mountsThumbs(plain) {
+    if (!window.SFH3HeroRenderer) return;
+    els.content.querySelectorAll('[data-thumb]').forEach(function (canvas) {
+      window.SFH3HeroRenderer.renderStatic(canvas, plain, canvas.dataset.thumb, 2.4);
+    });
   }
 
   function appearanceCheck(hero, cls) {
     var normal = (cls.frames || []).map(function (v) { return Number(v); });
-    var headRaw = Avatar.rawHead(hero.head, hero.color);
-    var bodyRaw = Avatar.rawBody(hero.body, hero.color);
-    var headInfo = Avatar.frameInfo('head', headRaw);
-    var bodyInfo = Avatar.frameInfo('body', bodyRaw);
-    var faceInfo = Avatar.frameInfo('face', hero.face);
-    var skinInfo = Avatar.frameInfo('skin', hero.skin);
-    var hairInfo = Avatar.frameInfo('hair', hero.hair);
+    var shown = shownFrames(hero);
+    var headRec = headLayerRecord(shown.head);
+    var bodyRec = bodyLayerRecord(shown.body);
+    var layers = state.layers;
     var headInClass = normal.indexOf(Number(hero.head)) !== -1;
     var bodyInClass = normal.indexOf(Number(hero.body)) !== -1;
-    var colorNormal = Number(hero.color) >= 1 && Number(hero.color) <= 6;
     var lines = [];
 
     function add(label, text, tone) {
@@ -823,36 +928,49 @@
     var normalText = normal.length ? normal.join(' / ') : '无';
     var size = Number.isFinite(Number(cls.size)) ? Number(cls.size) : 1;
     add('缩放', 'Menu 全身预览 3.15 × ' + esc(size) + ' = ' + esc((3.15 * size).toFixed(3)) + '×。', 'ok');
-    var headExpr = esc(hero.head) + ' + ' + esc(hero.color) + ' − 1 = ' + (Number.isFinite(headRaw) ? esc(headRaw) : 'NaN');
-    if (!headInfo.valid) {
-      add('头部', headExpr + '，超出 head 精灵 1..' + headInfo.count + '；游戏没有显式默认回退，取决于 Flash <code>gotoAndStop</code> 的越界行为。', 'warn');
+
+    var headText = esc(hero.head) + ' + ' + esc(shown.color) + ' − 1 = ' + esc(shown.headRaw) +
+      ' → 显示第 ' + esc(shown.head) + ' 帧';
+    if (String(shown.headRaw) !== String(shown.head)) {
+      add('头部', headText + '（超出 1..' + esc(frameMeta().headFrames) + '，<code>gotoAndStop</code> 停在末帧）。', 'warn');
     } else if (!headInClass) {
-      add('头部', headExpr + '，有效但不在 ' + esc(className(cls.id)) + ' 正常帧 ' + esc(normalText) + ' 内；游戏仍按该帧渲染，不会自动回退。', 'warn');
+      add('头部', headText + '，不属于 ' + esc(className(cls.id)) + ' 正常帧 ' + esc(normalText) +
+        '，但游戏照常渲染这一帧（独特英雄、敌人、开发者外观都是这样）。', 'ok');
     } else {
-      add('头部', headExpr + '，符合 ' + esc(className(cls.id)) + ' 正常帧 ' + esc(normalText) + '。', 'ok');
+      add('头部', headText + '，属于 ' + esc(className(cls.id)) + ' 正常帧 ' + esc(normalText) + '。', 'ok');
     }
 
-    var bodyExpr = esc(hero.body) + ' + ' + esc(hero.color) + ' − 1 = ' + (Number.isFinite(bodyRaw) ? esc(bodyRaw) : 'NaN');
-    if (!bodyInfo.valid) {
-      add('身体', bodyExpr + '，超出 body 精灵 1..' + bodyInfo.count + '；没有显式回退。', 'warn');
+    var bodyText = esc(hero.body) + ' + ' + esc(shown.color) + ' − 1 = ' + esc(shown.bodyRaw) +
+      ' → 显示第 ' + esc(shown.body) + ' 帧';
+    if (String(shown.bodyRaw) !== String(shown.body)) {
+      add('身体', bodyText + '（超出 1..' + esc(frameMeta().bodyFrames) + '，停在末帧）。', 'warn');
     } else if (!bodyInClass) {
-      add('身体', bodyExpr + '，有效但不在本职业正常帧 ' + esc(normalText) + ' 内；仍会渲染该帧。', 'warn');
+      add('身体', bodyText + '，不属于本职业正常帧，游戏仍按该帧渲染。', 'ok');
     } else {
-      add('身体', bodyExpr + '，符合本职业正常帧 ' + esc(normalText) + '。', 'ok');
+      add('身体', bodyText + '，属于本职业正常帧。', 'ok');
     }
 
-    if (!colorNormal) {
-      add('颜色偏移', 'color=' + esc(hero.color) + ' 不在 1..6；head/body 仍按原值偏移，偏移后有效就不会回退。', 'warn');
+    if (headRec && (headRec.f || headRec.h)) {
+      var parts = [];
+      if (headRec.f) parts.push('面部');
+      if (headRec.h) parts.push('发型');
+      add('头部子层', '该帧含 ' + parts.join(' + ') + ' 可换子层，face / skin / hair 会生效。', 'ok');
+    } else if (layers) {
+      add('头部子层', '该帧没有面部 / 发型子层，是整张烘焙好的特殊角色头；改 face / skin / hair 对头部不起作用。', 'warn');
     }
 
-    var special = [];
-    if (!faceInfo.valid) special.push('face=' + esc(hero.face) + '（1..' + faceInfo.count + '）');
-    if (!skinInfo.valid) special.push('skin=' + esc(hero.skin) + '（1..' + skinInfo.count + '）');
-    if (!hairInfo.valid) special.push('hair=' + esc(hero.hair) + '（1..' + hairInfo.count + '，starter1 的 13 也属于越界）');
-    if (special.length) {
-      add('部件', special.join('、') + ' 越界；这些是直接 <code>gotoAndStop</code>，没有代码级回退。', 'warn');
-    } else {
-      add('部件', 'face / skin / hair 均在精灵帧范围内。', 'ok');
+    if (bodyRec) {
+      add('身体肤色', '该帧含手部 / 颈部肤色子层，skin 会作用到身体。', 'ok');
+    } else if (layers) {
+      add('身体肤色', '该帧身体是整体烘焙的，skin 只影响头部面部层。', 'warn');
+    }
+
+    var hasHair = !!(headRec && headRec.h && layers);
+    var hairMax = hasHair ? stripCount(state.layers.assets[String(headRec.h[0])]) : 14;
+    add('部件取值', 'face 1–3、skin 1–8、hair 1–' + hairMax +
+      '（越界时 <code>gotoAndStop</code> 停在首 / 末帧）。' + (hasHair ? '' : ' 当前帧无发型层，hair 不生效。'), 'ok');
+    if (hasHair && intVal(hero.hair) > hairMax) {
+      add('发型', 'hair=' + esc(hero.hair) + ' 超过本帧发型表上限 ' + hairMax + '，会停在最后一款发型。', 'warn');
     }
     return lines.join('');
   }
@@ -861,48 +979,61 @@
     var plain = avatarHero(hero);
     var color = Number(plain.color);
     var skin = Number(plain.skin);
-    var head = Avatar.headFrame(plain.head, plain.color);
-    var body = Avatar.bodyFrame(plain.body, plain.color);
-    var hair = Avatar.hairFrame(plain.hair);
-    var face = Avatar.faceFrame(plain.face);
-    var skinFrame = Avatar.skinFrame(plain.skin);
     var colorSwatches = Avatar.palettes.cloth.map(function (palette, index) {
       return '<button class="avatar-swatch' + (index + 1 === color ? ' active' : '') +
         '" data-color-swatch="' + (index + 1) + '" style="background:' + palette.main +
-        '" title="配色 ' + (index + 1) + '" aria-label="配色 ' + (index + 1) + '"></button>';
+        '" title="配色偏移 ' + (index + 1) + '" aria-label="配色偏移 ' + (index + 1) + '"></button>';
     }).join('');
     var skinSwatches = Avatar.palettes.skin.map(function (tone, index) {
       return '<button class="avatar-swatch' + (index + 1 === skin ? ' active' : '') +
         '" data-skin-swatch="' + (index + 1) + '" style="background:' + tone +
         '" title="肤色 ' + (index + 1) + '" aria-label="肤色 ' + (index + 1) + '"></button>';
     }).join('');
+    var presetGroups = SKIN_PRESETS.map(function (group) {
+      return '<optgroup label="' + esc(group.label) + '">' + group.items.map(function (item) {
+        return '<option value="' + esc(item.id) + '" title="' + esc(item.note) + '">' +
+          esc(item.label) + ' · ' + esc(item.note) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
     return '<div class="card avatar-card">' +
       '<div class="avatar-stage" id="avatarStage">' + assetPortrait(plain, cls.size) + '</div>' +
       '<div class="avatar-side">' +
         '<div class="card-head"><div class="card-title">外观素材预览</div><span class="badge">游戏素材</span></div>' +
-        '<div class="hint">全身播放 <code>UNIT_new_305</code> 的 idle 待机（4～62 帧，30fps），按 <code>2.2 × 职业 size</code> 显示（游戏 Menu 为 <code>3.15 × size</code>）；每帧在 SVG 里替换当前 head/body/waist 和四肢，武器沿用 UNIT_new。</div>' +
+        '<div class="hint">全身播放 <code>UNIT_new_305</code> 的 idle 待机（4～62 帧，30fps），按 <code>2.2 × 职业 size</code> 显示（游戏 Menu 为 <code>3.15 × size</code>）。每帧在 SVG 里按 <code>setPart</code> 规则重建 head（底图 + face.skin + hair）与 body（底图 + skin）。</div>' +
         '<div class="avatar-meta" id="avatarMeta">' + avatarMeta(plain) + '</div>' +
         '<div class="appearance-check" id="avatarCheck">' + appearanceCheck(plain, cls) + '</div>' +
         '<div class="avatar-parts">' +
-          assetPart('body', body, '身体基准帧/背包 ' + body, 0.7) +
-          assetPart('hair', hair, '发型帧 ' + hair, 1.5) +
-          assetPart('face', face, '面部帧 ' + face, 1.5) +
-          assetPart('skin', skinFrame, '肤色帧 ' + skinFrame, 1.5) +
+          '<div class="asset-part"><canvas class="asset-canvas" data-thumb="head" style="height:64px;width:auto"></canvas><span>头部合成</span></div>' +
+          '<div class="asset-part"><canvas class="asset-canvas" data-thumb="body" style="height:64px;width:auto"></canvas><span>身体合成</span></div>' +
         '</div>' +
         weaponShowcase(hero) +
-        '<div class="avatar-swatches" aria-label="配色">' + colorSwatches + '</div>' +
+        '<div class="preset-row"><label>特殊外观预设</label><select id="skinPreset">' +
+          '<option value="">选择要套用的特殊外观…</option>' + presetGroups +
+        '</select><button id="applySkinPreset">套用</button>' +
+          '<label class="preset-flag"><input type="checkbox" id="presetWithClass"> 同时改职业与名称</label>' +
+        '</div>' +
+        '<div class="hint">默认只改 color / head / body / face / skin / hair，不动职业、等级、词条与武器；勾选后连职业和名称一起改成该角色的。开发者（Justin、Mike）就是最后一关 Devs de la muerte 的敌人外观。</div>' +
+        '<div class="avatar-swatches" aria-label="配色偏移">' + colorSwatches + '</div>' +
+        '<div class="hint">配色不是独立调色板，而是帧偏移：最终帧 = 基准帧 + color − 1。</div>' +
         '<div class="avatar-swatches" aria-label="肤色">' + skinSwatches + '</div>' +
       '</div>' +
     '</div>';
   }
+
+  var lastPreviewKey = '';
 
   function updateAvatarPreview(hero) {
     var stage = document.getElementById('avatarStage');
     if (!stage) return;
     var plain = readPreviewHero(hero);
     var cls = Core.classById(state.profile, plain.cls) || Core.classById(state.profile, 'eng');
-    stage.innerHTML = assetPortrait(plain, cls.size);
-    mountHeroCanvas(hero);
+    var key = [plain.cls, plain.color, plain.head, plain.body, plain.face, plain.skin, plain.hair].join('|');
+    if (key !== lastPreviewKey) {
+      lastPreviewKey = key;
+      stage.innerHTML = assetPortrait(plain, cls.size);
+      mountHeroCanvas(plain);
+      mountsThumbs(plain);
+    }
     var meta = document.getElementById('avatarMeta');
     if (meta) meta.innerHTML = avatarMeta(plain);
     var check = document.getElementById('avatarCheck');
@@ -921,7 +1052,7 @@
       return;
     }
     var cls = Core.classById(state.profile, hero.cls) || Core.classById(state.profile, 'eng');
-    var badAppearanceCount = heroes().filter(function (item) {
+    var specialCount = heroes().filter(function (item) {
       return item && typeof item === 'object' && appearanceMismatch(item);
     }).length;
     var list = heroes().map(function (item, index) {
@@ -967,7 +1098,7 @@
         '<button id="addHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>新增</button>' +
         '<button id="duplicateHeroBtn" ' + (heroes().length >= 15 ? 'disabled' : '') + '>复制</button>' +
         '<button id="deleteHeroBtn" class="danger" ' + (heroes().length <= 1 ? 'disabled' : '') + '>删除</button></div>' +
-        (badAppearanceCount ? '<div class="hint" style="color:var(--warn);margin-top:8px">检测到 ' + badAppearanceCount + ' 个英雄的 head/body 不属于当前职业正常帧。<button id="fixAllAppearance">全部修正</button></div>' : '') +
+        (specialCount ? '<div class="hint" style="color:var(--warn);margin-top:8px">有 ' + specialCount + ' 个英雄用了非本职业的 head/body 帧。独特英雄、敌人、开发者外观本来就是这种帧，游戏会照常渲染。<button id="fixAllAppearance">全部改回本职业帧</button></div>' : '') +
         '</div>' +
       '<div style="min-width:0">' + avatarCard(hero, cls) + '<div class="card"><div class="card-title">基础资料</div><div class="form-grid">' +
         field('名称', '<input data-h="name" value="' + esc(hero.name) + '">') +
@@ -995,11 +1126,11 @@
       '<div class="tools" style="margin-top:10px"><button id="normalizeFlawBtn">按正常招募规则恢复为缺陷</button></div>' +
       '<div class="subsection"><h3>外观</h3><div class="form-grid">' +
         ['head', 'body', 'face', 'skin', 'hair', 'color'].map(function (key) {
-          var labels = {head: '头部基准帧', body: '身体基准帧', face: '面部帧', skin: '肤色帧', hair: '发型帧', color: '颜色偏移'};
+          var labels = {head: '头部基准帧', body: '身体基准帧', face: '面部 face', skin: '肤色 skin', hair: '发型 hair', color: '颜色偏移 color'};
           var ranges = {
             face: [1, 2, 3],
             skin: [1, 2, 3, 4, 5, 6, 7, 8],
-            hair: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            hair: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
             color: [1, 2, 3, 4, 5, 6]
           };
           var control = ranges[key]
@@ -1008,8 +1139,8 @@
               '</select>'
             : '<input type="number" min="0" data-h="' + key + '" data-kind="int" value="' + intVal(hero[key]) + '">';
           return field(labels[key], control);
-        }).join('') + '</div><div class="hint" style="margin-top:6px">head/body 是<strong>基准帧</strong>；最终显示帧 = <code>基准帧 + color − 1</code>。color 不是独立调色板，而是帧偏移。face/skin/hair 是直接取帧。</div></div>' +
-        (appearanceMismatch(hero) ? '<div class="hint" style="color:var(--warn);margin-top:8px">当前 head/body 不属于 ' + esc(className(cls.id)) + ' 正常帧 ' + esc((cls.frames || []).join(' / ')) + '。<button id="fixHeroAppearance">按职业修正</button></div>' : '') +
+        }).join('') + '</div><div class="hint" style="margin-top:6px">head/body 是<strong>基准帧</strong>：最终显示帧 = <code>基准帧 + color − 1</code>。face/skin/hair 是子影片剪辑的帧号，只有该 head 帧带对应子层时才生效（161 帧往后的独特英雄、敌人、开发者头部是整张烘焙图，改了也没用）。</div></div>' +
+        (appearanceMismatch(hero) ? '<div class="hint" style="color:var(--warn);margin-top:8px">当前 head/body 不属于 ' + esc(className(cls.id)) + ' 正常帧 ' + esc((cls.frames || []).join(' / ')) + '，属于特殊外观（独特英雄 / 敌人 / 开发者），游戏能正常渲染。<button id="fixHeroAppearance">改成该职业帧</button></div>' : '') +
       '<div class="subsection"><h3>技能候选与选择</h3>' + perkRows + '</div>' +
       '<div class="subsection"><h3>模组</h3><div class="form-grid">' +
         field('武器模组', '<select data-h="weaponMod" data-nullable="1"><option value="">无</option>' + optionGroups(slotGroups(
@@ -1020,7 +1151,8 @@
           '带 armorname 的装备词条（正常生成）', '其他词条'), hero.armorMod) + '</select>') +
       '</div></div></div><div class="weapon-grid" id="heroWeapons" style="margin-top:12px"></div></div></div>';
 
-    mountHeroCanvas(hero);
+    mountHeroCanvas(avatarHero(hero));
+    mountsThumbs(avatarHero(hero));
     els.content.querySelectorAll('[data-hero-index]').forEach(function (button) {
       button.addEventListener('click', function () { state.heroIndex = Number(button.dataset.heroIndex); render(); });
     });
@@ -1114,6 +1246,18 @@
         markDirty(); render();
       });
     });
+    var presetSelect = document.getElementById('skinPreset');
+    var applyPresetBtn = document.getElementById('applySkinPreset');
+    if (presetSelect && applyPresetBtn) {
+      applyPresetBtn.addEventListener('click', function () {
+        var preset = presetById(presetSelect.value);
+        if (!preset) return;
+        var withClass = document.getElementById('presetWithClass');
+        applySkinPreset(hero, preset, !!(withClass && withClass.checked));
+        markDirty(); render();
+        setStatus('已套用外观预设：' + preset.label + '（' + preset.note + '）。', 'ok');
+      });
+    }
     els.content.querySelectorAll('[data-perk-group]').forEach(function (input) {
       input.addEventListener('change', function () {
         var group = Number(input.dataset.perkGroup);
@@ -2069,6 +2213,13 @@
   els.profileSelect.innerHTML = DATA.profiles.map(function (item) {
     return '<option value="' + esc(item.id) + '">' + esc(item.label) + '</option>';
   }).join('');
+  // 分层表只用于界面提示，取不到时降级为“未知”，不影响存档读写
+  try {
+    fetch('assets/layers.json').then(function (response) { return response.json(); }).then(function (data) {
+      state.layers = data;
+      if (state.parsed && state.tab === 'heroes') render();
+    }).catch(function () {});
+  } catch (error) { /* 离线 / 测试环境忽略 */ }
   els.openBtn.addEventListener('click', openFile);
   els.dropZone.addEventListener('click', openFile);
   els.fileInput.addEventListener('change', function () { loadFile(els.fileInput.files[0]); });

@@ -50,7 +50,7 @@ const {fileFrom, root} = require('./dom-mock');
   await editor.loadFile(fileFrom(badBytes, 'SFH3_SO_RFJJj3545jhH.sol'), null);
   state.tab = 'heroes';
   editor.render();
-  assert(editor.els.content.innerHTML.includes('不属于当前职业正常帧'), '坏存档应提示职业帧不匹配');
+  assert(editor.els.content.innerHTML.includes('非本职业的 head/body 帧'), '坏存档应提示职业帧不匹配');
   assert(editor.els.content.innerHTML.includes('fixAllAppearance'), '坏存档应提供全部修正按钮');
 
   // 恢复好样本，继续做字节级复原验证。
